@@ -12,8 +12,8 @@ public class ObligationsController : ControllerBase
     public ObligationsController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll(string ownerId) =>
-        Ok(await _db.Obligations.Where(obligation => obligation.OwnerId == ownerId).ToListAsync());
+    public async Task<IActionResult> GetAll() =>
+    Ok(await _db.Obligations.ToListAsync());
         
     [HttpPost]
     public async Task<IActionResult> Create(Obligation obligation)
