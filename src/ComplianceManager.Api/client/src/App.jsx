@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMsal } from '@azure/msal-react'
-import { apiScope } from './auth.js'
+import { apiScope, authHeaders } from './auth.js'
 
 const api = 'http://localhost:5143/api/Obligations'
 function App() {
@@ -12,19 +12,20 @@ function App() {
   const objectId = accounts[0]?.idTokenClaims?.oid
   const objectName = accounts[0]?.name
 
+
   async function load() {
-    const response = await fetch(api)
-    setObligations(await response.json())
+    const response = await fetch(api, { headers: await authHeaders() })
+    if (response.ok) setObligations(await response.json())
   }
   useEffect(() => {
-    load()
-  }, [])
+    if (accounts[0]) load()
+  }, [accounts])
 
   async function onSubmit(event) {
     event.preventDefault()
     await fetch(api, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({ title, dueOn }),
     })
     setTitle('')
