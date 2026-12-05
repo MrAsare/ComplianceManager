@@ -25,7 +25,7 @@ jobs:
         run: dotnet restore ./ComplianceManager.sln
 
       - name: Build backend
-        run: dotnet restore ./ComplianceManager.sln --no-restore --configuration Release
+        run: dotnet build ./ComplianceManager.sln --no-restore --configuration Release
 
       # Frontend
       - name: Setup Node.js
