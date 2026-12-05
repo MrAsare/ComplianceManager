@@ -22,10 +22,10 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: Restore backend dependencies
-        run: dotnet restore ComplianceManager.Api.csproj
+        run: dotnet restore ./ComplianceManager.sln
 
       - name: Build backend
-        run: dotnet build ComplianceManager.Api.csproj --no-restore --configuration Release
+        run: dotnet restore ./ComplianceManager.sln --no-restore --configuration Release
 
       # Frontend
       - name: Setup Node.js
@@ -36,13 +36,13 @@ jobs:
           cache-dependency-path: client/package-lock.json
 
       - name: Install frontend dependencies
-        working-directory: client
+        working-directory: ./src/ComplianceManager.Api/client
         run: npm ci
-
+        
       - name: Type-check frontend
-        working-directory: client
+        working-directory: ./src/ComplianceManager.Api/client
         run: npm run typecheck
 
       - name: Build frontend
-        working-directory: client
+        working-directory: ./src/ComplianceManager.Api/client
         run: npm run build
