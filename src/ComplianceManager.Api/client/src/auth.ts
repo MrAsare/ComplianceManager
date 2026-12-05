@@ -16,6 +16,5 @@ export async function authHeaders() {
   })
   return {
     Authorization: `Bearer ${result.accessToken}`,
-    'Content-Type': 'application/json',
   }
 }

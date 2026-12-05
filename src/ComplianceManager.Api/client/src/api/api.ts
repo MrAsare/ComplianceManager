@@ -7,6 +7,11 @@ export async function apiRequest<T>(url : string, options: RequestInit = {}): Pr
         headers.set(key, value);
     });
 
+    const body = options.body
+    if (body != null && !(body instanceof FormData)) {
+      headers.set('Content-Type', 'application/json')
+    }
+
     const response = await fetch(url, {
         ...options,
         headers

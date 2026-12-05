@@ -19,6 +19,7 @@ public class ObligationsController : ControllerBase
     var ownerId  = User.GetObjectId();
     if (ownerId is null) return Unauthorized();
 
+
     var obligations = await _db.Obligations
         .Where(obligation => obligation.OwnerId == ownerId)
         .ToListAsync();
@@ -27,15 +28,32 @@ public class ObligationsController : ControllerBase
         
     //Later - Replace Obligation with ObligationDTO to prevent users from overriding object fields
     [HttpPost]
-    public async Task<IActionResult> Create(Obligation obligation)
+    public async Task<IActionResult> Create([FromForm] Obligation obligation, [FromForm] List<IFormFile> attachments)
     {
         var ownerId  = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         obligation.OwnerId = ownerId;
 
+
         _db.Obligations.Add(obligation);
         await _db.SaveChangesAsync();
+
+        foreach (var file in attachments)
+        {
+           if (file.Length == 0) continue;
+            _db.ObligationAttachments.Add(new ObligationAttachment
+            {
+                ObligationId = obligation.Id,
+                OriginalFileName = Path.GetFileName(file.FileName),
+            });
+        }
+
+        if (attachments is { Count: > 0 })
+        {
+            await _db.SaveChangesAsync();
+        }
+        
         return CreatedAtAction(nameof(GetAll), new { id = obligation.Id }, obligation);
     }
 }

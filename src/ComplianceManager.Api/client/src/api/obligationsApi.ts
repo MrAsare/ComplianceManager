@@ -7,15 +7,17 @@ export function getObligations() : Promise<Obligation[]> {
     return apiRequest(api) as Promise<Obligation[]>;
 }
 
-export function createObligation(obligation : CreateObligationDto, attachments: File[] = []) : Promise<Obligation> {
+export function createObligation(obligation : CreateObligationDto) : Promise<Obligation> {
     const formData = new FormData();
 
     formData.append("title", obligation.title);
     formData.append("dueOn", obligation.dueOn);
 
-    attachments.forEach(file => {
+    obligation.attachments.forEach(file => {
         formData.append("attachments", file);
     });
+
+    console.log([...formData.entries()]);
 
     return apiRequest<Obligation>(api, {
         method: "POST",

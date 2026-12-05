@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261116104231_AddObligationAttachments";
+    public override string LastMigrationId => "20261205230318_SimplifiedAttachments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -62,26 +62,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ContentType")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
                 b.Property<int>("ObligationId")
                     .HasColumnType("int");
 
                 b.Property<string>("OriginalFileName")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
-
-                b.Property<long>("SizeBytes")
-                    .HasColumnType("bigint");
-
-                b.Property<string>("StoredFileName")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTime>("UploadedAt")
-                    .HasColumnType("datetime2");
 
                 b.HasKey("Id");
 
@@ -92,13 +78,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("ComplianceManager.Api.Models.ObligationAttachment", b =>
             {
-                b.HasOne("ComplianceManager.Api.Models.Obligation", "Obligation")
-                    .WithMany()
+                b.HasOne("ComplianceManager.Api.Models.Obligation", null)
+                    .WithMany("Attachments")
                     .HasForeignKey("ObligationId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
 
-                b.Navigation("Obligation");
+        modelBuilder.Entity("ComplianceManager.Api.Models.Obligation", b =>
+            {
+                b.Navigation("Attachments");
             });
 #pragma warning restore 612, 618
     }
