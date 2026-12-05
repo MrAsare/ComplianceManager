@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { useMsal } from '@azure/msal-react'
-import { apiScope, authHeaders } from './auth.js'
+import { getObligations, createObligation } from './api/obligationsApi.js'
+import { CreateObligationDto, Obligation } from './types/obligation.js'
+import { apiScope } from './auth.js'
 
-const api = 'http://localhost:5143/api/Obligations'
 function App() {
-  const [obligations, setObligations] = useState([])
+  const [obligations, setObligations] = useState<Obligation[]>([])
   const [title, setTitle] = useState('')
   const [dueOn, setDueOn] = useState('')
   
@@ -14,22 +15,23 @@ function App() {
 
 
   async function load() {
-    const response = await fetch(api, { headers: await authHeaders() })
-    if (response.ok) setObligations(await response.json())
+    const response = await getObligations()
+    setObligations(response)
   }
+
   useEffect(() => {
     if (accounts[0]) load()
   }, [accounts])
 
-  async function onSubmit(event) {
+  async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    await fetch(api, {
-      method: 'POST',
-      headers: await authHeaders(),
-      body: JSON.stringify({ title, dueOn }),
-    })
+
+    const obligation : CreateObligationDto ={title, dueOn};
+    await createObligation(obligation)
+
     setTitle('')
     setDueOn('')
+
     await load()
   }
   return (
@@ -60,7 +62,7 @@ function App() {
         <button type="submit">Add</button>
       </form>
       <ul>
-        {obligations.map((obligation) => (
+        {obligations.map((obligation : Obligation) => (
           <li key={obligation.id}>
             {obligation.title} — {obligation.dueOn.slice(0, 10)}  — {obligation.isComplete ? 'Complete' : 'Open'}
           </li>

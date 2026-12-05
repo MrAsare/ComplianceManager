@@ -7,4 +7,5 @@ public class AppDbContext : DbContext
     {
     }
     public DbSet<Obligation> Obligations => Set<Obligation>();
+    public DbSet<ObligationAttachment> ObligationAttachments => Set<ObligationAttachment>();
 }

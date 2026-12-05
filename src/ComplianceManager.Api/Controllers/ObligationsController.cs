@@ -25,11 +25,14 @@ public class ObligationsController : ControllerBase
     return Ok(obligations);
 }
         
+    //Later - Replace Obligation with ObligationDTO to prevent users from overriding object fields
     [HttpPost]
     public async Task<IActionResult> Create(Obligation obligation)
     {
         var ownerId  = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
+
+        obligation.OwnerId = ownerId;
 
         _db.Obligations.Add(obligation);
         await _db.SaveChangesAsync();
