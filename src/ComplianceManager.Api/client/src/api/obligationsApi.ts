@@ -7,6 +7,11 @@ export function getObligations() : Promise<Obligation[]> {
     return apiRequest(api) as Promise<Obligation[]>;
 }
 
+export function getObligation(id : number) : Promise<Obligation | null> {
+    const newUrl = `${api}/${id}`;
+    return apiRequest<Obligation>(newUrl)
+}
+
 export function createObligation(obligation : CreateObligationDto) : Promise<Obligation> {
     const formData = new FormData();
 

@@ -19,13 +19,40 @@ public class ObligationsController : ControllerBase
     var ownerId  = User.GetObjectId();
     if (ownerId is null) return Unauthorized();
 
-
-    var obligations = await _db.Obligations
+        var obligations = await _db.Obligations
         .Where(obligation => obligation.OwnerId == ownerId)
         .Include(obligation => obligation.Attachments)
         .ToListAsync();
+
+    if (obligations is null)
+        return NotFound();
+
     return Ok(obligations);
 }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+
+    var ownerId  = User.GetObjectId();
+    if (ownerId is null) return Unauthorized();
+
+        Console.WriteLine(id);
+        Console.WriteLine(id);
+        Console.WriteLine(id);
+        Console.WriteLine(id);
+
+    var obligation = await _db.Obligations
+        .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+        .Include(obligation => obligation.Attachments)
+        .FirstOrDefaultAsync();
+
+    if (obligation is null)
+        return NotFound();
+
+        return Ok(obligation);
+    }
+
         
     //Later - Replace Obligation with ObligationDTO to prevent users from overriding object fields
     [HttpPost]

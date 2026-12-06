@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { MsalProvider } from '@azure/msal-react'
 import App from './App.js'
 import { msalInstance } from './auth.js'
+import { BrowserRouter } from 'react-router'
 await msalInstance.initialize()
 
 
@@ -14,7 +15,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <MsalProvider instance={msalInstance}>
+      <BrowserRouter>
       <App />
+      </BrowserRouter>
     </MsalProvider>
   </StrictMode>,
 )
