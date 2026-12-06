@@ -1,7 +1,7 @@
 import { ChangeEvent, useEffect, useState, type SubmitEvent } from 'react'
 import { useMsal } from '@azure/msal-react'
 import { getObligations, createObligation } from './api/obligationsApi.js'
-import { CreateObligationDto, Obligation } from './types/obligation.js'
+import { CreateObligationDto, Obligation, ObligationAttachment } from './types/obligation.js'
 import { apiScope } from './auth.js'
 
 function App() {
@@ -74,7 +74,10 @@ function App() {
       <ul>
         {obligations.map((obligation : Obligation) => (
           <li key={obligation.id}>
-            {obligation.title} — {obligation.dueOn.slice(0,10)}  — {obligation.isComplete ? 'Complete' : 'Open'}
+            {obligation.title} — {obligation.dueOn.slice(0,10)}  — {obligation.isComplete ? 'Complete' : 'Open' }
+            {obligation.attachments.map((obligationAttachments : ObligationAttachment) =>(
+              <ul>{obligationAttachments.originalFileName}</ul>
+            ))}
           </li>
         ))}
       </ul>

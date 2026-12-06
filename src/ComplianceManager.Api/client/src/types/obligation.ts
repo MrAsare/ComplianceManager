@@ -11,8 +11,6 @@ export interface ObligationAttachment {
     id: number;
     obligationId: number;
     originalFileName: string;
-    contentType: string;
-    sizeBytes: number;
 }
 
 export interface CreateObligationDto {

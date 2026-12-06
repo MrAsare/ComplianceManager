@@ -22,6 +22,7 @@ public class ObligationsController : ControllerBase
 
     var obligations = await _db.Obligations
         .Where(obligation => obligation.OwnerId == ownerId)
+        .Include(obligation => obligation.Attachments)
         .ToListAsync();
     return Ok(obligations);
 }
