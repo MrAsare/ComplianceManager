@@ -1,8 +1,7 @@
 import { useEffect, useState} from 'react'
-import { getObligations, createObligation} from '../api/obligationsApi.js'
-import { CreateObligationDto, Obligation} from '../types/obligation.js'
+import { getObligations} from '../api/obligationsApi.js'
+import {  Obligation} from '../types/obligation.js'
 import { Link} from 'react-router'
-import ObligationForm from '../components/ObligationForm.js'
 
 
 
@@ -21,10 +20,6 @@ function Dashboard() {
     load()
   }, []);
 
-  async function onSubmit(obligation: CreateObligationDto) {
-    await createObligation(obligation);
-    await load();
-}
 
   return (
     <main>
