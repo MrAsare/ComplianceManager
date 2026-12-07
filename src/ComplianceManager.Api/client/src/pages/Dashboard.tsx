@@ -1,9 +1,7 @@
 import { ChangeEvent, useEffect, useState, type SubmitEvent } from 'react'
-import { useMsal } from '@azure/msal-react'
-import { getObligations, createObligation, getObligation } from '../api/obligationsApi.js'
-import { CreateObligationDto, Obligation, ObligationAttachment } from '../types/obligation.js'
-import { apiScope } from '../auth.js'
-import { Link, useParams } from 'react-router'
+import { getObligations, createObligation} from '../api/obligationsApi.js'
+import { CreateObligationDto, Obligation} from '../types/obligation.js'
+import { Link} from 'react-router'
 
 
 
@@ -13,9 +11,6 @@ function Dashboard() {
   const [dueOn, setDueOn] = useState('')
   const [attachments, setAttachments] = useState<File[]>([])
   
-  const { instance, accounts } = useMsal()
-  const objectId = accounts[0]?.idTokenClaims?.oid
-  const objectName = accounts[0]?.name
 
   async function load() {
     const response = await getObligations()
@@ -25,6 +20,10 @@ function Dashboard() {
     setObligations(response)
   }
 
+  useEffect(() => {
+    load()
+  }, []);
+
   function handleFileChange(event : ChangeEvent<HTMLInputElement>){
     const files = event.target.files;
     if (!files) return;
@@ -32,9 +31,6 @@ function Dashboard() {
     setAttachments(selectedFiles)
   }
 
-  useEffect(() => {
-    if (accounts[0]) load()
-  }, [accounts])
 
   async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -52,13 +48,6 @@ function Dashboard() {
     <main>
       <h1>Obligations</h1>
 
-{objectId ? (
-  <p>Signed in as {objectName}</p>
-) : (
-  <button type="button" onClick={() => instance.loginRedirect({ scopes: [apiScope] })}>
-    Sign in
-  </button>
-)}
       <form onSubmit={onSubmit}>
         <input
           value={title}

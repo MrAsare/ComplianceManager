@@ -10,11 +10,19 @@ export const msalInstance = new PublicClientApplication({
 })
 
 export async function authHeaders() {
-  const result = await msalInstance.acquireTokenSilent({
-    account: msalInstance.getAllAccounts()[0],
-    scopes: [apiScope],
-  })
-  return {
-    Authorization: `Bearer ${result.accessToken}`,
+  const account = msalInstance.getAllAccounts()[0];
+
+  if (!account) {
+      throw new Error("No authenticated account found");
   }
+
+  const result = await msalInstance.acquireTokenSilent({
+      account,
+      scopes: [apiScope],
+      redirectUri: `${window.location.origin}/blank.html`,
+  });
+
+  return {
+      Authorization: `Bearer ${result.accessToken}`,
+  };
 }

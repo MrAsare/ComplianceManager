@@ -1,22 +1,14 @@
-import { ChangeEvent, useEffect, useState, type SubmitEvent } from 'react'
-import { useMsal } from '@azure/msal-react'
-import { getObligations, createObligation, getObligation } from '../api/obligationsApi.js'
-import type { CreateObligationDto, Obligation, ObligationAttachment } from '../types/obligation.js'
-import { apiScope } from '../auth.js'
-import { Link, useParams } from 'react-router'
+import { useEffect, useState, type SubmitEvent } from 'react'
+import { getObligation } from '../api/obligationsApi.js'
+import type {Obligation, ObligationAttachment } from '../types/obligation.js'
+import { useParams } from 'react-router'
 
 
 
 function Obligation() {
   const [obligation, setObligation] = useState<Obligation>()
-  const [title, setTitle] = useState('')
-  const [dueOn, setDueOn] = useState('')
-  const [attachments, setAttachments] = useState<File[]>([])
-  const { id } = useParams();
+  const {id} = useParams();
 
-  const { instance, accounts } = useMsal()
-  const objectId = accounts[0]?.idTokenClaims?.oid
-  const objectName = accounts[0]?.name
 
   async function load() {
     const response = await getObligation(Number(id))
@@ -26,58 +18,18 @@ function Obligation() {
     setObligation(response)
   }
 
-  function handleFileChange(event : ChangeEvent<HTMLInputElement>){
-    const files = event.target.files;
-    if (!files) return;
-    const selectedFiles = Array.from(files);
-    setAttachments(selectedFiles)
-  }
-
   useEffect(() => {
-    if (accounts[0]) load()
-  }, [accounts])
+    load()
+  }, []);
 
-  async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    const obligation : CreateObligationDto = {title: title, dueOn: dueOn, attachments: attachments};
-    await createObligation(obligation)
-
-    setTitle('')
-    setDueOn('')
-    setAttachments([])
-
-    await load()
-  }
   return (
     <main>
-      <h1>Obligations</h1>
-
-{objectId ? (
-  <p>Signed in as {objectName}</p>
-) : (
-  <button type="button" onClick={() => instance.loginRedirect({ scopes: [apiScope] })}>
-    Sign in
-  </button>
-)}
-      <form onSubmit={onSubmit}>
-        <input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="Title"
-          required
-        />
-        <input
-          type="date"
-          value={dueOn}
-          onChange={(event) => setDueOn(event.target.value)}
-          required
-        />
-        <input type='file' multiple onChange={handleFileChange}/>
-        <button type="submit">Add</button>
-      </form>
+      <h1>Obligation</h1>
       <ul>
         {obligation?.title}
+        {obligation?.attachments.map((attachment : ObligationAttachment) => (
+          <div key={attachment.id}><li >{attachment.originalFileName}</li></div>
+        ))}
       </ul>
     </main>
   )
