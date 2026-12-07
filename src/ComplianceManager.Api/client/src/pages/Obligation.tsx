@@ -31,7 +31,7 @@ function Obligation() {
   return (
     <main>
       <h1>Obligation</h1>
-      <ObligationForm onSubmit={onSubmit} />
+      <ObligationForm onSubmit={onSubmit} initialValues={obligation} />
       <ul>
         {obligation?.title}
         {obligation?.attachments.map((attachment : ObligationAttachment) => (
