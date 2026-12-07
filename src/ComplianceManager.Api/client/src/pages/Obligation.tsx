@@ -1,7 +1,8 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
-import { getObligation } from '../api/obligationsApi.js'
-import type {Obligation, ObligationAttachment } from '../types/obligation.js'
-import { useParams } from 'react-router'
+import { createObligation, getObligation } from '../api/obligationsApi.js'
+import type {CreateObligationDto, Obligation, ObligationAttachment } from '../types/obligation.js'
+import { Form, useParams } from 'react-router'
+import ObligationForm from '../components/ObligationForm.js'
 
 
 
@@ -22,9 +23,15 @@ function Obligation() {
     load()
   }, []);
 
+  async function onSubmit(obligation: CreateObligationDto) {
+    await createObligation(obligation);
+    await load();
+}
+
   return (
     <main>
       <h1>Obligation</h1>
+      <ObligationForm onSubmit={onSubmit} />
       <ul>
         {obligation?.title}
         {obligation?.attachments.map((attachment : ObligationAttachment) => (
