@@ -1,8 +1,7 @@
-import { useParams } from "react-router";
-import { CreateObligationDto, Obligation} from "../types/obligation";
+import { CreateObligationDto, Obligation, ObligationFormData} from "../types/obligation";
 
 interface ObligationFormProps {
-    onSubmit: (data: CreateObligationDto) => void;
+    onSubmit: (data: ObligationFormData) => void;
     initialValues? : Obligation;
 }
 

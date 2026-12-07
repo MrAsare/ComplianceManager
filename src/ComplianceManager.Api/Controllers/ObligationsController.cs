@@ -37,11 +37,6 @@ public class ObligationsController : ControllerBase
     var ownerId  = User.GetObjectId();
     if (ownerId is null) return Unauthorized();
 
-        Console.WriteLine(id);
-        Console.WriteLine(id);
-        Console.WriteLine(id);
-        Console.WriteLine(id);
-
     var obligation = await _db.Obligations
         .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
         .Include(obligation => obligation.Attachments)

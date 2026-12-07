@@ -13,7 +13,11 @@ export interface ObligationAttachment {
     originalFileName: string;
 }
 
-export interface CreateObligationDto {
+export interface CreateObligationDto extends ObligationFormData {}
+
+export interface UpdateObligationDto extends ObligationFormData {}
+
+export interface ObligationFormData {
     title: string;
     dueOn: string;
     attachments: File[];
