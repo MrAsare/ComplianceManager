@@ -19,15 +19,12 @@ public class ObligationsController : ControllerBase
     var ownerId  = User.GetObjectId();
     if (ownerId is null) return Unauthorized();
 
-        var obligations = await _db.Obligations
+    var obligations = await _db.Obligations
         .Where(obligation => obligation.OwnerId == ownerId)
         .Include(obligation => obligation.Attachments)
         .ToListAsync();
 
-    if (obligations is null)
-        return NotFound();
-
-    return Ok(obligations);
+        return Ok(obligations);
 }
 
     [HttpGet("{id}")]
@@ -42,21 +39,23 @@ public class ObligationsController : ControllerBase
         .Include(obligation => obligation.Attachments)
         .FirstOrDefaultAsync();
 
-    if (obligation is null)
-        return NotFound();
 
         return Ok(obligation);
     }
 
         
-    //Later - Replace Obligation with ObligationDTO to prevent users from overriding object fields
     [HttpPost]
-    public async Task<IActionResult> Create([FromForm] Obligation obligation, [FromForm] List<IFormFile> attachments)
+    public async Task<IActionResult> Create([FromForm] CreateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments)
     {
         var ownerId  = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        obligation.OwnerId = ownerId;
+        var obligation = new Obligation
+            {
+                Title = obligationDTO.Title,
+                DueOn = obligationDTO.DueOn,
+                OwnerId = ownerId,
+            };
 
 
         _db.Obligations.Add(obligation);
@@ -68,7 +67,7 @@ public class ObligationsController : ControllerBase
             _db.ObligationAttachments.Add(new ObligationAttachment
             {
                 ObligationId = obligation.Id,
-                OriginalFileName = Path.GetFileName(file.FileName),
+                OriginalFileName = Path.GetFileName(file.FileName)
             });
         }
 
@@ -79,4 +78,38 @@ public class ObligationsController : ControllerBase
         
         return CreatedAtAction(nameof(GetAll), new { id = obligation.Id }, obligation);
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, [FromForm] UpdateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments){
+        var ownerId  = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
+
+        var obligation = await _db.Obligations
+            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .Include(obligation => obligation.Attachments)
+            .FirstOrDefaultAsync();
+
+        if(obligation == null){
+            return NotFound();
+        }
+
+        obligation.Title = obligationDTO.Title;
+        obligation.DueOn = obligationDTO.DueOn;
+
+        _db.ObligationAttachments.RemoveRange(obligation.Attachments);
+
+        foreach (var file in attachments)
+        {
+           if (file.Length == 0) continue;
+            _db.ObligationAttachments.Add(new ObligationAttachment
+            {
+                ObligationId = obligation.Id,
+                OriginalFileName = Path.GetFileName(file.FileName)
+            });
+        }
+
+        await _db.SaveChangesAsync();
+
+        return NoContent();
+        }
 }

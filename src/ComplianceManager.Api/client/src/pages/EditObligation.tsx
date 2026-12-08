@@ -23,8 +23,10 @@ function EditObligation() {
   }, []);
 
   async function onSubmit(obligation: UpdateObligationDto) {
-    await updateObligation(obligation,Number(id));
-    await load();
+    if(id != undefined){
+      await updateObligation(obligation,id);
+      await load();
+    }
 }
 
   return (

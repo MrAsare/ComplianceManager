@@ -30,20 +30,19 @@ export function createObligation(obligation : CreateObligationDto) : Promise<Obl
     }) as Promise<Obligation>;
 }
 
-export function updateObligation(obligation : UpdateObligationDto, id : number) : Promise<Obligation> {
+export function updateObligation(obligation : UpdateObligationDto, id : string) : Promise<Obligation> {
     const formData = new FormData();
 
     formData.append("title", obligation.title);
     formData.append("dueOn", obligation.dueOn);
+    formData.append("id", id)
 
     obligation.attachments.forEach(file => {
         formData.append("attachments", file);
     });
 
-    console.log([...formData.entries()]);
-
-    return apiRequest<Obligation>(api, {
-        method: "POST",
+    return apiRequest<Obligation>(`${api}/${id}`, {
+        method: "PUT",
         body: formData
     }) as Promise<Obligation>;
 }
