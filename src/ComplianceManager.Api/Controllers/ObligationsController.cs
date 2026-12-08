@@ -39,6 +39,8 @@ public class ObligationsController : ControllerBase
         .Include(obligation => obligation.Attachments)
         .FirstOrDefaultAsync();
 
+        if (obligation is null)
+            return NotFound();
 
         return Ok(obligation);
     }
@@ -76,7 +78,7 @@ public class ObligationsController : ControllerBase
             await _db.SaveChangesAsync();
         }
         
-        return CreatedAtAction(nameof(GetAll), new { id = obligation.Id }, obligation);
+        return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
     }
 
     [HttpPut("{id}")]
