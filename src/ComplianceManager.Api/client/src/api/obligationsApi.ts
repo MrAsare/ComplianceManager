@@ -7,9 +7,8 @@ export function getObligations() : Promise<Obligation[]> {
     return apiRequest(api) as Promise<Obligation[]>;
 }
 
-export function getObligation(id : number) : Promise<Obligation | null> {
-    const newUrl = `${api}/${id}`;
-    return apiRequest<Obligation>(newUrl)
+export function getObligation(id? : string) : Promise<Obligation | null> {
+    return apiRequest<Obligation>(`${api}/${id}`)
 }
 
 export function createObligation(obligation : CreateObligationDto) : Promise<Obligation> {
@@ -44,5 +43,11 @@ export function updateObligation(obligation : UpdateObligationDto, id : string) 
     return apiRequest<Obligation>(`${api}/${id}`, {
         method: "PUT",
         body: formData
+    }) as Promise<Obligation>;
+}
+
+export function deleteObligation(id? : string) : Promise<Obligation | null> {
+    return apiRequest<Obligation>(`${api}/${id}`, {
+        method: "DELETE",
     }) as Promise<Obligation>;
 }

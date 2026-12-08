@@ -11,7 +11,7 @@ function EditObligation() {
 
 
   async function load() {
-    const response = await getObligation(Number(id))
+    const response = await getObligation(id)
     if(!response){
         throw new Error("No obligations returned");
     }

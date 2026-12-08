@@ -112,4 +112,24 @@ public class ObligationsController : ControllerBase
 
         return NoContent();
         }
+
+    [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id){
+        var ownerId  = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
+
+        var obligation = await _db.Obligations
+            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .Include(obligation => obligation.Attachments)
+            .FirstOrDefaultAsync();
+
+        if(obligation == null){
+            return NotFound();
+        }
+
+        _db.Obligations.Remove(obligation);
+        await _db.SaveChangesAsync();
+        return NoContent();
+
+        }
 }
