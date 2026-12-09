@@ -13,43 +13,50 @@ using Xunit;
 
 namespace ComplianceManager.Api.Tests;
 
+
+
+
 public class ObligationsControllerTests
 {
-    [Fact]
-    public async Task GetAll_ReturnsOnlyCurrentUsersObligations()
+    private static string user1ID = "user-1";
+    private static string user2ID = "user-2";
+
+    private static Obligation CreateUser1Obligation() => new()
     {
-        await using var connection = new SqliteConnection("Data Source=:memory:");
+        Title = "User 1 obligation",
+        DueOn = DateTime.Today,
+        OwnerId = user1ID,
+    };
+    private static Obligation CreateUser2Obligation() => new()
+    {
+        Title = "User 2 obligation",
+        DueOn = DateTime.Today,
+        OwnerId = user2ID,
+    };
+
+
+    private async Task<(SqliteConnection Connection, AppDbContext Db)> CreateDatabase()
+    {
+        var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseSqlite(connection)
             .Options;
 
-        await using var db = new AppDbContext(options);
+        var db = new AppDbContext(options);
         await db.Database.EnsureCreatedAsync();
 
-        db.Obligations.AddRange(
-            new Obligation
-            {
-                Title = "User 1 obligation",
-                DueOn = DateTime.Today,
-                OwnerId = "user-1"
-            },
-            new Obligation
-            {
-                Title = "User 2 obligation",
-                DueOn = DateTime.Today,
-                OwnerId = "user-2"
-            }
-        );
+        return (connection, db);
+    }
 
-        await db.SaveChangesAsync();
-
+    private ObligationsController CreateAuthenticatedUser(AppDbContext db, string userId, bool includeObjectId = true)
+    {
         var controller = new ObligationsController(db);
 
         var user = new ClaimsPrincipal(
             new ClaimsIdentity(
-                new[] { new Claim("oid", "user-1") },
+                includeObjectId ? new[] { new Claim("oid", userId) } : [] ,
                 "Test"
             )
         );
@@ -61,6 +68,26 @@ public class ObligationsControllerTests
                 User = user
             }
         };
+
+        return controller;
+    }
+
+    [Fact]
+    public async Task GetAll_ReturnsOnlyCurrentUsersObligations()
+    {
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+        var user2Obligation = CreateUser2Obligation();
+
+        db.Obligations.AddRange(user1Obligation, user2Obligation);
+
+        await db.SaveChangesAsync();
+
+        var controller = CreateAuthenticatedUser(db,user1Obligation.OwnerId);
 
         var result = await controller.GetAll();
 
@@ -78,50 +105,19 @@ public class ObligationsControllerTests
 
     [Fact]
     public async Task GetById_ReturnsNotFoundForAnotherUsersObligation(){
-        await using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
 
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var db = new AppDbContext(options);
-        await db.Database.EnsureCreatedAsync();
-
-        var user1Obligation = new Obligation
-        {
-            Title = "User 1 obligation",
-            DueOn = DateTime.Today,
-            OwnerId = "user-1"
-        };
-
-        var user2Obligation = new Obligation
-        {
-            Title = "User 2 obligation",
-            DueOn = DateTime.Today,
-            OwnerId = "user-2"
-        };
+        var user1Obligation = CreateUser1Obligation();
+        var user2Obligation = CreateUser2Obligation();
 
         db.Obligations.AddRange(user1Obligation, user2Obligation);
 
 
         await db.SaveChangesAsync();
-        var controller = new ObligationsController(db);
 
-        var user = new ClaimsPrincipal(
-            new ClaimsIdentity(
-                new[] { new Claim("oid", user1Obligation.OwnerId) },
-                "Test"
-            )
-        );
-
-        controller.ControllerContext = new ControllerContext
-        {
-            HttpContext = new DefaultHttpContext
-            {
-                User = user
-            }
-        };
+        var controller = CreateAuthenticatedUser(db,user1Obligation.OwnerId);
 
         var result = await controller.GetById(user2Obligation.Id);
 
@@ -129,25 +125,14 @@ public class ObligationsControllerTests
 
     }
 
-        [Fact]
-    public async Task Delete_DeletesObligationAndAttachment(){
-        await using var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+    [Fact]
+    public async Task Delete_DeletesObligationAndAttachments(){
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
 
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        await using var db = new AppDbContext(options);
-        await db.Database.EnsureCreatedAsync();
-
-        var user1Obligation = new Obligation
-        {
-            Title = "User 1 obligation",
-            DueOn = DateTime.Today,
-            OwnerId = "user-1"
-        };
-
+        var user1Obligation = CreateUser1Obligation();
+        
         db.Obligations.Add(user1Obligation);
 
         await db.SaveChangesAsync();
@@ -164,23 +149,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = new ObligationsController(db);
-
-        var user = new ClaimsPrincipal(
-            new ClaimsIdentity(
-                new[] { new Claim("oid", user1Obligation.OwnerId) },
-                "Test"
-            )
-        );
-
-        controller.ControllerContext = new ControllerContext
-        {
-            HttpContext = new DefaultHttpContext
-            {
-                User = user
-            }
-        };
-
+        var controller = CreateAuthenticatedUser(db,user1Obligation.OwnerId);
         var result = await controller.Delete(user1Obligation.Id);
         
         var check_attachment = await db.ObligationAttachments
@@ -197,5 +166,75 @@ public class ObligationsControllerTests
         Assert.IsType<NoContentResult>(result);
 
     }
+    [Fact]
+    public async Task GetAll_NoObligationsReturnsEmpty(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+
+        db.Obligations.Add(CreateUser2Obligation());
+
+        await db.SaveChangesAsync();
+
+        var controller = CreateAuthenticatedUser(db,user1ID);
+
+        var result = await controller.GetAll();
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+
+        var obligations = Assert.IsAssignableFrom<IEnumerable<Obligation>>(
+        okResult.Value
+        );
+
+        Assert.Empty(obligations);
+
+    }
+
+    [Fact]
+    public async Task GetAll_NoObjectIDReturnsUnauthorised(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        await db.SaveChangesAsync();
+
+        var controller = CreateAuthenticatedUser(db,user1ID,false);
+
+        var result = await controller.GetAll();
+
+        var unauthorizedResult = Assert.IsType<UnauthorizedResult>(result);
+
+    }
+
+        [Fact]
+    public async Task GetById_ReturnsUsersObligation(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var controller = CreateAuthenticatedUser(db,user1ID);
+
+        var user1Obligation = CreateUser1Obligation();
+
+        db.Obligations.Add(user1Obligation);
+
+        await db.SaveChangesAsync();
+
+
+        var result = await controller.GetById(user1Obligation.Id);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var returned = Assert.IsType<Obligation>(ok.Value);
+        Assert.Equal(user1Obligation.Id, returned.Id);
+        Assert.Equal(user1Obligation.Title, returned.Title);
+        Assert.Equal(user1ID, returned.OwnerId);
+        Assert.Equal(user1Obligation.DueOn, returned.DueOn);
+
+    }
+
 
 }
