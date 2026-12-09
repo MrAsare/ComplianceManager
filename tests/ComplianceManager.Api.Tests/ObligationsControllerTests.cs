@@ -1,25 +1,29 @@
 ﻿using System.Data;
 using System.Security.Claims;
+using System.Text;
 using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
 using ComplianceManager.Api.Models;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
 
 namespace ComplianceManager.Api.Tests;
-
-
-
 
 public class ObligationsControllerTests
 {
     private static string user1ID = "user-1";
     private static string user2ID = "user-2";
+
+
+    static IFormFile MakeFile(string fileName = "evidence.pdf", string content = "fake file bytes")
+    {
+        var bytes = Encoding.UTF8.GetBytes(content);
+        var stream = new MemoryStream(bytes);
+        return new FormFile(stream, 0, bytes.Length, "attachments", fileName);
+    }
+
 
     private static Obligation CreateUser1Obligation() => new()
     {
@@ -209,7 +213,7 @@ public class ObligationsControllerTests
 
     }
 
-        [Fact]
+    [Fact]
     public async Task GetById_ReturnsUsersObligation(){
 
         var (connection, db) = await CreateDatabase();
@@ -235,6 +239,297 @@ public class ObligationsControllerTests
         Assert.Equal(user1Obligation.DueOn, returned.DueOn);
 
     }
+
+    [Fact]
+    public async Task GetById_NotFoundForNonExistentID(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var controller = CreateAuthenticatedUser(db,user1ID);
+
+        var user1Obligation = CreateUser1Obligation();
+
+        db.Obligations.Add(user1Obligation);
+
+        await db.SaveChangesAsync();
+
+        var result = await controller.GetById(user1Obligation.Id + 1);
+
+        var notFound = Assert.IsType<NotFoundResult>(result);
+
+    }
+    [Fact]
+    public async Task Create_CreateValidUserAndAttachments(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+
+        var controller = CreateAuthenticatedUser(db,user1ID);
+
+        CreateObligationDto dto = new CreateObligationDto();
+        dto.Title = user1Obligation.Title;
+        dto.DueOn = user1Obligation.DueOn;
+
+        var files = new List<IFormFile>
+        {
+            MakeFile("a.pdf"),
+            MakeFile("b.pdf", "other content"),
+        };
+
+        var createObligation = await controller.Create(dto,files);
+        
+        await db.SaveChangesAsync();
+
+        var createdResult = Assert.IsType<CreatedAtActionResult>(createObligation);
+        var savedObligation = Assert.IsType<Obligation>(createdResult.Value);
+        Assert.Equal(user1ID, savedObligation.OwnerId);
+
+        Assert.Equal(nameof(ObligationsController.GetById), createdResult.ActionName);
+        Assert.Equal(savedObligation.Id, createdResult.RouteValues?["id"]);
+
+        var matchingAttachments = await db.ObligationAttachments.ToListAsync();
+
+        Assert.Equal(2, matchingAttachments.Count());
+
+        var firstFile = matchingAttachments.FirstOrDefault();
+
+        Assert.IsType<ObligationAttachment>(firstFile);
+        Assert.Equal("a.pdf", firstFile.OriginalFileName);
+        Assert.Equal(savedObligation.Id, firstFile.ObligationId);
+
+    }
+
+    [Fact]
+    public async Task Update_NoContentSuccessfulUpdate(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+
+        var controller = CreateAuthenticatedUser(db,user1ID);
+
+
+        CreateObligationDto createDto = new CreateObligationDto();
+        createDto.Title = user1Obligation.Title;
+        createDto.DueOn = user1Obligation.DueOn;
+
+        UpdateObligationDto updateDto = new UpdateObligationDto();
+        updateDto.Title = "new title";
+        updateDto.DueOn = DateTime.Today.AddDays(10);
+
+        var files = new List<IFormFile>
+        {
+            MakeFile("a.pdf"),
+            MakeFile("b.pdf", "other content"),
+        };
+
+        db.Obligations.Add(user1Obligation);
+        
+        await db.SaveChangesAsync();
+        
+        var attachment = new ObligationAttachment{
+            ObligationId = user1Obligation.Id,
+            OriginalFileName = "originalName"
+        };
+
+        db.ObligationAttachments.Add(attachment);
+
+        await db.SaveChangesAsync();
+
+        var updateObligation = await controller.Update(user1Obligation.Id, updateDto ,files);
+
+        var updated = await db.Obligations
+            .AsNoTracking()
+            .SingleAsync(o => o.Id == user1Obligation.Id);
+
+        var attachments = await db.ObligationAttachments
+            .AsNoTracking()
+            .Where(a => a.ObligationId == user1Obligation.Id)
+            .ToListAsync();
+
+        Assert.Equal(2, attachments.Count);
+        Assert.Contains(attachments, a => a.OriginalFileName == "a.pdf");
+        Assert.Contains(attachments, a => a.OriginalFileName == "b.pdf");
+        Assert.DoesNotContain(attachments, a => a.OriginalFileName == "originalName");
+
+        Assert.Equal("new title", updated.Title);
+        Assert.Equal(updateDto.DueOn, updated.DueOn);
+        Assert.Equal(user1ID, updated.OwnerId);
+        
+        var createdResult = Assert.IsType<NoContentResult>(updateObligation);
+
+    }
+
+    [Fact]
+    public async Task Update_AnotherUsersObligationUnchanged(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+
+        var controller = CreateAuthenticatedUser(db,user2ID);
+
+        CreateObligationDto createDto = new CreateObligationDto();
+        createDto.Title = user1Obligation.Title;
+        createDto.DueOn = user1Obligation.DueOn;
+
+        UpdateObligationDto updateDto = new UpdateObligationDto();
+        updateDto.Title = "new title";
+        updateDto.DueOn = DateTime.Today.AddDays(10);
+
+        var files = new List<IFormFile>
+        {
+            MakeFile("a.pdf"),
+            MakeFile("b.pdf", "other content"),
+        };
+
+        db.Obligations.Add(user1Obligation);
+        
+        await db.SaveChangesAsync();
+        
+        var attachment = new ObligationAttachment{
+            ObligationId = user1Obligation.Id,
+            OriginalFileName = "originalName"
+        };
+
+        db.ObligationAttachments.Add(attachment);
+
+        await db.SaveChangesAsync();
+
+        var updateObligation = await controller.Update(user1Obligation.Id, updateDto ,files);
+
+        Assert.IsType<NotFoundResult>(updateObligation);
+
+        var updated = await db.Obligations.AsNoTracking().SingleAsync(origObligation => origObligation.Id == user1Obligation.Id);
+
+
+        var attachments = await db.ObligationAttachments
+            .AsNoTracking()
+            .Where(a => a.ObligationId == user1Obligation.Id)
+            .ToListAsync();
+
+        Assert.DoesNotContain(attachments, a => a.OriginalFileName == "a.pdf");
+        Assert.DoesNotContain(attachments, a => a.OriginalFileName == "b.pdf");
+        Assert.Contains(attachments, a => a.OriginalFileName == "originalName");
+
+        Assert.Equal(user1Obligation.Title, updated.Title);
+        Assert.Equal(user1Obligation.DueOn, updated.DueOn);
+        Assert.Equal(user1Obligation.Id, updated.Id);
+        
+    }
+
+
+    [Fact]
+    public async Task Update_NonExistenIdNotFound(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+
+        var controller = CreateAuthenticatedUser(db,user1ID);
+
+        CreateObligationDto createDto = new CreateObligationDto();
+        createDto.Title = user1Obligation.Title;
+        createDto.DueOn = user1Obligation.DueOn;
+
+        UpdateObligationDto updateDto = new UpdateObligationDto();
+        updateDto.Title = "new title";
+        updateDto.DueOn = DateTime.Today.AddDays(10);
+
+        var files = new List<IFormFile>
+        {
+            MakeFile("a.pdf"),
+        };
+
+        db.Obligations.Add(user1Obligation);
+        
+        await db.SaveChangesAsync();
+        
+        var attachment = new ObligationAttachment{
+            ObligationId = user1Obligation.Id,
+            OriginalFileName = "originalName"
+        };
+
+        db.ObligationAttachments.Add(attachment);
+
+        await db.SaveChangesAsync();
+
+        var updateObligation = await controller.Update(user1Obligation.Id + 1, updateDto ,files);
+
+        var attachments = await db.ObligationAttachments
+            .AsNoTracking()
+            .Where(a => a.ObligationId == user1Obligation.Id)
+            .ToListAsync();
+
+        Assert.IsType<NotFoundResult>(updateObligation);
+        
+    }
+
+    [Fact]
+    public async Task Delete_AnotherUsersObligationUnchanged(){
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+
+        var controller = CreateAuthenticatedUser(db,user2ID);
+
+        CreateObligationDto createDto = new CreateObligationDto();
+        createDto.Title = user1Obligation.Title;
+        createDto.DueOn = user1Obligation.DueOn;
+
+
+        var files = new List<IFormFile>
+        {
+            MakeFile("a.pdf"),
+            MakeFile("b.pdf", "other content"),
+        };
+
+        db.Obligations.Add(user1Obligation);
+        
+        await db.SaveChangesAsync();
+        
+        var attachment = new ObligationAttachment{
+            ObligationId = user1Obligation.Id,
+            OriginalFileName = "originalName"
+        };
+
+        db.ObligationAttachments.Add(attachment);
+
+        await db.SaveChangesAsync();
+
+        var updateObligation = await controller.Delete(user1Obligation.Id);
+
+        Assert.IsType<NotFoundResult>(updateObligation);
+
+        var updated = await db.Obligations.AsNoTracking().SingleAsync(origObligation => origObligation.Id == user1Obligation.Id);
+
+        var attachments = await db.ObligationAttachments
+            .AsNoTracking()
+            .Where(a => a.ObligationId == user1Obligation.Id)
+            .ToListAsync();
+
+        Assert.Contains(attachments, a => a.OriginalFileName == "originalName");
+
+        Assert.Equal(user1Obligation.Title, updated.Title);
+        Assert.Equal(user1Obligation.DueOn, updated.DueOn);
+        Assert.Equal(user1Obligation.Id, updated.Id);
+        
+    }
+
 
 
 }
