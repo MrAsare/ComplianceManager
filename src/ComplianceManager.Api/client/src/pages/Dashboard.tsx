@@ -1,7 +1,8 @@
 import { useEffect, useState} from 'react'
-import { getObligations} from '../api/obligationsApi.js'
-import {  Obligation} from '../types/obligation.js'
+import { createObligation, getObligations} from '../api/obligationsApi.js'
+import {  CreateObligationDto, Obligation} from '../types/obligation.js'
 import { Link} from 'react-router'
+import ObligationForm from '../components/ObligationForm.js'
 
 
 
@@ -20,10 +21,16 @@ function Dashboard() {
     load()
   }, []);
 
+  async function onSubmit(obligation: CreateObligationDto) {
+      await createObligation(obligation);
+      await load();
+}
+
 
   return (
     <main>
       <h1>Obligations</h1>
+      <ObligationForm onSubmit={(obligation) => onSubmit(obligation)}/>
       <ul>
         {obligations.map((obligation : Obligation) => (
             <Link key={obligation.id} to={`/obligations/${obligation.id}`}>

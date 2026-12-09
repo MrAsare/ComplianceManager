@@ -5,7 +5,7 @@ import App from './App.js'
 import { msalInstance } from './auth.js'
 import { BrowserRouter } from 'react-router'
 await msalInstance.initialize()
-
+await msalInstance.handleRedirectPromise()
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {
