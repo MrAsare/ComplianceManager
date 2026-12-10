@@ -122,7 +122,6 @@ public class ObligationsController : ControllerBase
 
         var obligation = await _db.Obligations
             .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
-            .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
         if(obligation == null){
@@ -134,4 +133,25 @@ public class ObligationsController : ControllerBase
         return NoContent();
 
         }
+
+    [HttpPatch("{id}/completion")]
+    public async Task<IActionResult> MarkAsComplete(int id, [FromBody] UpdateObligationCompletionDto dto){
+        var ownerId  = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
+
+        var obligation = await _db.Obligations
+            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .FirstOrDefaultAsync();
+
+
+        if(obligation == null){
+            return NotFound();
+        }
+
+        obligation.IsComplete = dto.IsComplete;
+        await _db.SaveChangesAsync();
+
+        return NoContent();
+    }
+
 }

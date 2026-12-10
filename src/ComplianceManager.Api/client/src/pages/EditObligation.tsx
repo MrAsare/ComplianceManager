@@ -26,6 +26,8 @@ function EditObligation() {
     if(id != undefined){
       await updateObligation(obligation,id);
       await load();
+    }else{
+      //ERROR add later
     }
 }
 

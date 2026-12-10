@@ -19,8 +19,13 @@ function ViewObligation() {
   }
 
   async function handleDelete() {
-    await deleteObligation(id)
-    navigate("/")
+    if(id != undefined){
+      await deleteObligation(id)
+      navigate("/")
+    }else{
+      //ERROR add in later
+    }
+
   }
 
 

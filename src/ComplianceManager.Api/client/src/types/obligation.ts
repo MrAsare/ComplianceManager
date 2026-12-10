@@ -17,8 +17,13 @@ export interface CreateObligationDto extends ObligationFormData {}
 
 export interface UpdateObligationDto extends ObligationFormData {}
 
+export interface UpdateObligtationCompleteDto {
+    isComplete : boolean
+}
+
 export interface ObligationFormData {
     title: string;
     dueOn: string;
     attachments: File[];
+    isComplete: boolean;
 }

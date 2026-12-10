@@ -1,4 +1,4 @@
-import type { CreateObligationDto, Obligation, UpdateObligationDto} from "../types/obligation";
+import type { CreateObligationDto, Obligation, UpdateObligationDto, UpdateObligtationCompleteDto} from "../types/obligation";
 import { apiRequest } from "./api";
 
 const api = "http://localhost:5143/api/Obligations";
@@ -46,8 +46,19 @@ export function updateObligation(obligation : UpdateObligationDto, id : string) 
     }) as Promise<Obligation>;
 }
 
-export function deleteObligation(id? : string) : Promise<Obligation | null> {
+export function deleteObligation(id : string) : Promise<Obligation | null> {
     return apiRequest<Obligation>(`${api}/${id}`, {
         method: "DELETE",
     }) as Promise<Obligation>;
 }
+
+export function markObligationComplete(id : string, updateDto : UpdateObligtationCompleteDto ) : Promise<Obligation | null> {
+    return apiRequest<Obligation>(`${api}/${id}/completion`, {
+        method: "PATCH",
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateDto)
+    }) as Promise<Obligation>;
+}
+

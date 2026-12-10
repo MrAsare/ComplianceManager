@@ -30,6 +30,7 @@ public class ObligationsControllerTests
         Title = "User 1 obligation",
         DueOn = DateTime.Today,
         OwnerId = user1ID,
+        IsComplete = false
     };
     private static Obligation CreateUser2Obligation() => new()
     {
@@ -155,7 +156,6 @@ public class ObligationsControllerTests
 
         var controller = CreateAuthenticatedUser(db,user1Obligation.OwnerId);
         var result = await controller.Delete(user1Obligation.Id);
-        
         var check_attachment = await db.ObligationAttachments
         .Where(attachment => attachment.ObligationId == user1Obligation.Id)
         .CountAsync();
@@ -530,6 +530,33 @@ public class ObligationsControllerTests
         
     }
 
+    [Fact]
+    public async Task Patch_CompletionStatusUpdate(){
+    
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+
+        var controller = CreateAuthenticatedUser(db,user1ID);
+
+        UpdateObligationCompletionDto updateDto = new UpdateObligationCompletionDto();
+        updateDto.IsComplete = true;
+
+        db.Obligations.Add(user1Obligation);
+        await db.SaveChangesAsync();
+
+        var patchObligation = await controller.MarkAsComplete(user1Obligation.Id, updateDto);
+
+        Assert.IsType<NoContentResult>(patchObligation);
+
+        var updatedObligation = await db.Obligations
+            .FirstAsync(o => o.Id == user1Obligation.Id);
+
+        Assert.True(updatedObligation.IsComplete);
+
+    }
 
 
 }
