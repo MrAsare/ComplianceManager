@@ -39,8 +39,6 @@ function EditObligation() {
         {obligation?.title}
         {obligation?.attachments.map((attachment : ObligationAttachment) => (
           <div key={attachment.id}><li>{attachment.originalFileName}</li></div>
-
-          
         ))}
               </ul>
             </main>

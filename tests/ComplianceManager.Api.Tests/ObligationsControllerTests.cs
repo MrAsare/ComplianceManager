@@ -30,13 +30,18 @@ public class ObligationsControllerTests
         Title = "User 1 obligation",
         DueOn = DateTime.Today,
         OwnerId = user1ID,
-        IsComplete = false
+        IsComplete = true,
+        IsRecurring = true,
+        RecurrenceFrequency = "Quarterly"
     };
     private static Obligation CreateUser2Obligation() => new()
     {
         Title = "User 2 obligation",
         DueOn = DateTime.Today,
         OwnerId = user2ID,
+        IsComplete = true,
+        IsRecurring = true,
+        RecurrenceFrequency = "Monthly"
     };
 
 
@@ -274,6 +279,9 @@ public class ObligationsControllerTests
         CreateObligationDto dto = new CreateObligationDto();
         dto.Title = user1Obligation.Title;
         dto.DueOn = user1Obligation.DueOn;
+        dto.IsComplete = user1Obligation.IsComplete;
+        dto.IsRecurring = user1Obligation.IsRecurring;
+        dto.RecurrenceFrequency = user1Obligation.RecurrenceFrequency;
 
         var files = new List<IFormFile>
         {
@@ -301,6 +309,11 @@ public class ObligationsControllerTests
         Assert.IsType<ObligationAttachment>(firstFile);
         Assert.Equal("a.pdf", firstFile.OriginalFileName);
         Assert.Equal(savedObligation.Id, firstFile.ObligationId);
+        Assert.Equal(user1Obligation.IsComplete, savedObligation.IsComplete );
+        Assert.Equal(user1Obligation.IsRecurring, savedObligation.IsRecurring);
+        Assert.Equal(user1Obligation.RecurrenceFrequency, savedObligation.RecurrenceFrequency);
+        
+        
 
     }
 
@@ -312,6 +325,7 @@ public class ObligationsControllerTests
         await using var _db = db;
 
         var user1Obligation = CreateUser1Obligation();
+        var user2Obligation = CreateUser2Obligation();
 
         var controller = CreateAuthenticatedUser(db,user1ID);
 
@@ -319,10 +333,17 @@ public class ObligationsControllerTests
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
         createDto.DueOn = user1Obligation.DueOn;
+        createDto.IsComplete = user1Obligation.IsComplete;
+        createDto.IsRecurring = user1Obligation.IsRecurring;
+        createDto.RecurrenceFrequency = user1Obligation.RecurrenceFrequency;
 
         UpdateObligationDto updateDto = new UpdateObligationDto();
-        updateDto.Title = "new title";
-        updateDto.DueOn = DateTime.Today.AddDays(10);
+        updateDto.Title = user2Obligation.Title;
+        updateDto.DueOn = user2Obligation.DueOn;
+        updateDto.IsComplete = user2Obligation.IsComplete;
+        updateDto.IsRecurring = user2Obligation.IsRecurring;
+        updateDto.RecurrenceFrequency = user2Obligation.RecurrenceFrequency;
+
 
         var files = new List<IFormFile>
         {
@@ -359,9 +380,13 @@ public class ObligationsControllerTests
         Assert.Contains(attachments, a => a.OriginalFileName == "b.pdf");
         Assert.DoesNotContain(attachments, a => a.OriginalFileName == "originalName");
 
-        Assert.Equal("new title", updated.Title);
+        Assert.Equal(updateDto.Title, updated.Title);
         Assert.Equal(updateDto.DueOn, updated.DueOn);
         Assert.Equal(user1ID, updated.OwnerId);
+        Assert.Equal(updateDto.IsComplete, updated.IsComplete );
+        Assert.Equal(updateDto.IsRecurring, updated.IsRecurring);
+        Assert.Equal(updateDto.RecurrenceFrequency, updated.RecurrenceFrequency);
+        
         
         var createdResult = Assert.IsType<NoContentResult>(updateObligation);
 

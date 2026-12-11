@@ -45,7 +45,7 @@ function Dashboard() {
         {obligations.map((obligation : Obligation) => (
           <div key={obligation.id}>
             <Link  to={`/obligations/${obligation.id}`}>
-                  <h3>{obligation.id} - {obligation.title} - {obligation.dueOn} - {obligation.isComplete ? "Yes" : "No"}</h3>
+                  <h3>{obligation.id} - {obligation.title} - {obligation.dueOn} - {obligation.isComplete ? "Complete" : "Incomplete"} - {obligation.isRecurring ? "Recurring" : "Non-Recurring"} - {obligation.isRecurring && obligation.recurrenceFrequency}</h3>
             </Link>
             <input type="checkbox" onChange={toggleComplete} value={obligation.id} checked={obligation.isComplete}/>
             </div>

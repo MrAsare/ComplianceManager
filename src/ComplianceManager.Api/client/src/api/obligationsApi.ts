@@ -16,6 +16,12 @@ export function createObligation(obligation : CreateObligationDto) : Promise<Obl
 
     formData.append("title", obligation.title);
     formData.append("dueOn", obligation.dueOn);
+    formData.append("isComplete", String(obligation.isComplete));
+    formData.append("isRecurring", String(obligation.isRecurring));
+
+    if (obligation.recurrenceFrequency !== null) {
+        formData.append("recurrenceFrequency", obligation.recurrenceFrequency);
+    }
 
     obligation.attachments.forEach(file => {
         formData.append("attachments", file);
@@ -35,6 +41,12 @@ export function updateObligation(obligation : UpdateObligationDto, id : string) 
     formData.append("title", obligation.title);
     formData.append("dueOn", obligation.dueOn);
     formData.append("id", id)
+
+    formData.append("isRecurring", String(obligation.isRecurring));
+    
+    if (obligation.recurrenceFrequency !== null) {
+        formData.append("recurrenceFrequency", obligation.recurrenceFrequency);
+    }
 
     obligation.attachments.forEach(file => {
         formData.append("attachments", file);

@@ -9,6 +9,9 @@ public class Obligation
 
     public ICollection<ObligationAttachment> Attachments { get; set; }
     = new List<ObligationAttachment>();
+    public bool IsRecurring { get; set; }
+    public string? RecurrenceFrequency { get; set; }
+
 }
 
 

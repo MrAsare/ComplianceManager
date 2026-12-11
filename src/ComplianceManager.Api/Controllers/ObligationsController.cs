@@ -57,6 +57,9 @@ public class ObligationsController : ControllerBase
                 Title = obligationDTO.Title,
                 DueOn = obligationDTO.DueOn,
                 OwnerId = ownerId,
+                IsComplete = obligationDTO.IsComplete,
+                IsRecurring = obligationDTO.IsRecurring,
+                RecurrenceFrequency = obligationDTO.RecurrenceFrequency,
             };
 
 
@@ -97,6 +100,9 @@ public class ObligationsController : ControllerBase
 
         obligation.Title = obligationDTO.Title;
         obligation.DueOn = obligationDTO.DueOn;
+        obligation.IsComplete = obligationDTO.IsComplete;
+        obligation.IsRecurring = obligationDTO.IsRecurring;
+        obligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency;
 
         _db.ObligationAttachments.RemoveRange(obligation.Attachments);
 

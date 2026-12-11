@@ -5,7 +5,10 @@ export interface Obligation {
     isComplete: boolean;
     ownerId: string;
     attachments: ObligationAttachment[];
+    isRecurring: boolean;
+    recurrenceFrequency: RecurrenceFrequency | null;
 }
+
 
 export interface ObligationAttachment {
     id: number;
@@ -26,4 +29,16 @@ export interface ObligationFormData {
     dueOn: string;
     attachments: File[];
     isComplete: boolean;
+    isRecurring: boolean;
+    recurrenceFrequency: RecurrenceFrequency | null;
 }
+
+export const recurrenceFrequencies = [
+    "daily",
+    "weekly",
+    "monthly",
+    "quarterly",
+    "annually"
+] as const;
+
+export type RecurrenceFrequency = typeof recurrenceFrequencies[number];

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210121929_TweakedIsComplete";
+    public override string LastMigrationId => "20261210144022_AddObligationRecurrence";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -41,8 +41,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsComplete")
                     .HasColumnType("bit");
 
+                b.Property<bool>("IsRecurring")
+                    .HasColumnType("bit");
+
                 b.Property<string>("OwnerId")
                     .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("RecurrenceFrequency")
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Title")
