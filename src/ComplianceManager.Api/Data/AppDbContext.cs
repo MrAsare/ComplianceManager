@@ -8,4 +8,44 @@ public class AppDbContext : DbContext
     }
     public DbSet<Obligation> Obligations => Set<Obligation>();
     public DbSet<ObligationAttachment> ObligationAttachments => Set<ObligationAttachment>();
+
+    public DbSet<RecurringObligation> RecurringObligations => Set<RecurringObligation>();
+
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Obligation>()
+            .HasMany(o => o.Attachments)
+            .WithOne()
+            .HasForeignKey(a => a.ObligationId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+
+        modelBuilder.Entity<RecurringObligation>()
+            .HasMany(r => r.Obligations)
+            .WithOne()
+            .HasForeignKey(o => o.RecurringObligationId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+    
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        
+
+

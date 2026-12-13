@@ -2,6 +2,7 @@ using ComplianceManager.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Identity.Web;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +11,45 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.OAuth2,
+        Flows = new OpenApiOAuthFlows
+        {
+            AuthorizationCode = new OpenApiOAuthFlow
+            {
+                AuthorizationUrl = new Uri(
+                    "https://login.microsoftonline.com/04bdb5b6-dd8c-4669-afb7-a1c604b33561/oauth2/v2.0/authorize"),
+
+                TokenUrl = new Uri(
+                    "https://login.microsoftonline.com/04bdb5b6-dd8c-4669-afb7-a1c604b33561/oauth2/v2.0/token"),
+
+                Scopes = new Dictionary<string, string>
+                {
+                    {
+                        "api://72b39ff8-e7b1-4e33-8b5e-38dcc6fdc266/Obligations.ReadWrite",
+                        "Access ComplianceManager API"
+                    }
+                }
+            }
+        }
+    });
+
+    options.AddSecurityRequirement(document =>
+    new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecuritySchemeReference("oauth2", document),
+            new List<string>
+            {
+                "api://72b39ff8-e7b1-4e33-8b5e-38dcc6fdc266/Obligations.ReadWrite"
+            }
+        }
+    });
+
+});
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
@@ -32,7 +71,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.OAuthClientId("46b6d0ba-76b5-40f6-9398-88976fea9b6e");
+        options.OAuthUsePkce();
+    });
 }
 
 app.UseHttpsRedirection();

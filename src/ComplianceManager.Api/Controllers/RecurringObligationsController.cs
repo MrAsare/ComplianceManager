@@ -1,0 +1,168 @@
+using ComplianceManager.Api.Data;
+using ComplianceManager.Api.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Identity.Web;
+namespace ComplianceManager.Api.Controllers;
+
+[Authorize]
+[ApiController]
+[Route("api/[controller]")]
+public class RecurringObligationsController : ControllerBase
+{
+    private readonly AppDbContext _db;
+    public RecurringObligationsController(AppDbContext db) => _db = db;
+
+    [HttpGet]
+    public async Task<IActionResult> GetAll(){
+    var ownerId  = User.GetObjectId();
+    if (ownerId is null) return Unauthorized();
+
+    var obligations = await _db.RecurringObligations
+        .Where(obligation => obligation.OwnerId == ownerId)
+        .Include(obligation => obligation.Obligations)
+        .Include(obligation => obligation.Attachments)
+        .ToListAsync();
+
+        return Ok(obligations);
+}
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
+    {
+
+    var ownerId  = User.GetObjectId();
+    if (ownerId is null) return Unauthorized();
+
+    var obligation = await _db.RecurringObligations
+        .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+        .Include(obligation => obligation.Obligations)
+        .Include(obligation => obligation.Attachments)
+        .FirstOrDefaultAsync();
+
+        if (obligation is null)
+            return NotFound();
+
+        return Ok(obligation);
+    }
+
+        
+    [HttpPost]
+    public async Task<IActionResult> Create([FromForm] CreateRecurringObligationDTO obligationDTO, [FromForm] List<IFormFile> attachments)
+    {
+        var ownerId  = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
+
+        var recurringObligation = new RecurringObligation
+            {
+                Title = obligationDTO.Title,
+                DueOn = obligationDTO.DueOn,
+                OwnerId = ownerId,
+                RecurrenceFrequency = obligationDTO.RecurrenceFrequency, 
+            };
+
+        _db.RecurringObligations.Add(recurringObligation);
+        
+        await _db.SaveChangesAsync();
+
+        foreach (var file in attachments)
+        {
+           if (file.Length == 0) continue;
+
+            _db.ObligationAttachments.Add(new ObligationAttachment
+            {
+                RecurringObligationId = recurringObligation.Id,
+                OriginalFileName = Path.GetFileName(file.FileName)
+            });
+        }
+        
+        await _db.SaveChangesAsync();
+
+        var obligation = new Obligation {
+            Title = obligationDTO.Title,
+            DueOn = obligationDTO.DueOn,
+            OwnerId = ownerId,
+            RecurringObligationId = recurringObligation.Id,
+        };
+
+        _db.Obligations.Add(obligation);
+        await _db.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetById), new { id = recurringObligation.Id }, recurringObligation);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, [FromForm] UpdateRecurringObligationDTO obligationDTO,[FromForm] List<IFormFile> attachments){
+        var ownerId  = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
+
+        var recurringObligation = await _db.RecurringObligations
+            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .Include(obligation => obligation.Obligations)
+            .FirstOrDefaultAsync();
+
+        if(recurringObligation == null){
+            return NotFound();
+        }
+
+        recurringObligation.Title = obligationDTO.Title;
+        recurringObligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency;
+        recurringObligation.isActive = obligationDTO.IsActive;
+
+        foreach (var file in attachments)
+        {
+           if (file.Length == 0) continue;
+            _db.ObligationAttachments.Add(new ObligationAttachment
+            {
+                RecurringObligationId = recurringObligation.Id,
+                OriginalFileName = Path.GetFileName(file.FileName)
+            });
+        }
+        
+        await _db.SaveChangesAsync();
+
+        return NoContent();
+        }
+
+    [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id){
+        var ownerId  = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
+
+        var obligation = await _db.RecurringObligations
+            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .FirstOrDefaultAsync();
+
+        if(obligation == null){
+            return NotFound();
+        }
+
+        _db.RecurringObligations.Remove(obligation);
+
+        await _db.SaveChangesAsync();
+        return NoContent();
+
+        }
+
+    // [HttpPatch("{id}/completion")]
+    // public async Task<IActionResult> MarkAsComplete(int id, [FromBody] UpdateObligationCompletionDto dto){
+    //     var ownerId  = User.GetObjectId();
+    //     if (ownerId is null) return Unauthorized();
+
+    //     var obligation = await _db.Obligations
+    //         .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+    //         .FirstOrDefaultAsync();
+
+
+    //     if(obligation == null){
+    //         return NotFound();
+    //     }
+
+    //     obligation.IsComplete = dto.IsComplete;
+    //     await _db.SaveChangesAsync();
+
+    //     return NoContent();
+    // }
+
+}

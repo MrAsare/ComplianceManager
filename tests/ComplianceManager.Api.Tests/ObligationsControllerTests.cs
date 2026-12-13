@@ -1,9 +1,12 @@
 ﻿using System.Data;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
 using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
+using ComplianceManager.Api.Enums;
 using ComplianceManager.Api.Models;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -30,20 +33,15 @@ public class ObligationsControllerTests
         Title = "User 1 obligation",
         DueOn = DateTime.Today,
         OwnerId = user1ID,
-        IsComplete = true,
-        IsRecurring = true,
-        RecurrenceFrequency = "Quarterly"
+        IsComplete = false,
     };
     private static Obligation CreateUser2Obligation() => new()
     {
         Title = "User 2 obligation",
         DueOn = DateTime.Today,
         OwnerId = user2ID,
-        IsComplete = true,
-        IsRecurring = true,
-        RecurrenceFrequency = "Monthly"
+        IsComplete = false,
     };
-
 
     private async Task<(SqliteConnection Connection, AppDbContext Db)> CreateDatabase()
     {
@@ -123,7 +121,6 @@ public class ObligationsControllerTests
         var user2Obligation = CreateUser2Obligation();
 
         db.Obligations.AddRange(user1Obligation, user2Obligation);
-
 
         await db.SaveChangesAsync();
 
@@ -233,7 +230,6 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-
         var result = await controller.GetById(user1Obligation.Id);
 
         var ok = Assert.IsType<OkObjectResult>(result);
@@ -263,8 +259,8 @@ public class ObligationsControllerTests
         var result = await controller.GetById(user1Obligation.Id + 1);
 
         var notFound = Assert.IsType<NotFoundResult>(result);
-
     }
+
     [Fact]
     public async Task Create_CreateValidUserAndAttachments(){
 
@@ -280,8 +276,6 @@ public class ObligationsControllerTests
         dto.Title = user1Obligation.Title;
         dto.DueOn = user1Obligation.DueOn;
         dto.IsComplete = user1Obligation.IsComplete;
-        dto.IsRecurring = user1Obligation.IsRecurring;
-        dto.RecurrenceFrequency = user1Obligation.RecurrenceFrequency;
 
         var files = new List<IFormFile>
         {
@@ -302,7 +296,7 @@ public class ObligationsControllerTests
 
         var matchingAttachments = await db.ObligationAttachments.ToListAsync();
 
-        Assert.Equal(2, matchingAttachments.Count());
+        Assert.Equal(files.Count(), matchingAttachments.Count());
 
         var firstFile = matchingAttachments.FirstOrDefault();
 
@@ -310,10 +304,6 @@ public class ObligationsControllerTests
         Assert.Equal("a.pdf", firstFile.OriginalFileName);
         Assert.Equal(savedObligation.Id, firstFile.ObligationId);
         Assert.Equal(user1Obligation.IsComplete, savedObligation.IsComplete );
-        Assert.Equal(user1Obligation.IsRecurring, savedObligation.IsRecurring);
-        Assert.Equal(user1Obligation.RecurrenceFrequency, savedObligation.RecurrenceFrequency);
-        
-        
 
     }
 
@@ -334,15 +324,11 @@ public class ObligationsControllerTests
         createDto.Title = user1Obligation.Title;
         createDto.DueOn = user1Obligation.DueOn;
         createDto.IsComplete = user1Obligation.IsComplete;
-        createDto.IsRecurring = user1Obligation.IsRecurring;
-        createDto.RecurrenceFrequency = user1Obligation.RecurrenceFrequency;
 
         UpdateObligationDto updateDto = new UpdateObligationDto();
         updateDto.Title = user2Obligation.Title;
         updateDto.DueOn = user2Obligation.DueOn;
         updateDto.IsComplete = user2Obligation.IsComplete;
-        updateDto.IsRecurring = user2Obligation.IsRecurring;
-        updateDto.RecurrenceFrequency = user2Obligation.RecurrenceFrequency;
 
 
         var files = new List<IFormFile>
@@ -384,9 +370,6 @@ public class ObligationsControllerTests
         Assert.Equal(updateDto.DueOn, updated.DueOn);
         Assert.Equal(user1ID, updated.OwnerId);
         Assert.Equal(updateDto.IsComplete, updated.IsComplete );
-        Assert.Equal(updateDto.IsRecurring, updated.IsRecurring);
-        Assert.Equal(updateDto.RecurrenceFrequency, updated.RecurrenceFrequency);
-        
         
         var createdResult = Assert.IsType<NoContentResult>(updateObligation);
 
@@ -451,7 +434,6 @@ public class ObligationsControllerTests
         Assert.Equal(user1Obligation.Id, updated.Id);
         
     }
-
 
     [Fact]
     public async Task Update_NonExistenIdNotFound(){

@@ -1,55 +1,64 @@
 import { ChangeEvent, ChangeEventHandler, useEffect, useState} from 'react'
-import { createObligation, getObligations, markObligationComplete, updateObligation} from '../api/obligationsApi.js'
-import {  CreateObligationDto, UpdateObligtationCompleteDto, Obligation} from '../types/obligation.js'
+import { createObligation, createRecurringObligation, getObligations, getRecurringObligations, markObligationComplete, updateObligation, updateRecurringObligation} from '../api/obligationsApi.js'
+import { UpdateObligtationCompleteDto, Obligation, ObligationSubmission, CreateRecurringObligationDto, RecurringObligation, RecurringObligationSubmission} from '../types/obligation.js'
 import { Link, useParams} from 'react-router'
 import ObligationForm from '../components/ObligationForm.js'
+import ObligationList from '../components/ObligationList.js'
+import RecurringObligationList from '../components/RecurringObligationList.js'
+import RecurringObligationForm from '../components/RecurringObligationForm.js'
 
 
 
 function Dashboard() {
   const [obligations, setObligations] = useState<Obligation[]>([])
-
+  const [recurringObligations, setRecurringObligations] = useState<RecurringObligation[]>([])
+  const {id} = useParams();
 
   async function load() {
     const response = await getObligations()
     if(!response){
         throw new Error("No obligations returned");
     }
-    setObligations(response)
+    setObligations(response)  
+  }
+
+  async function loadRecurring() {
+    const response = await getRecurringObligations()
+    if(!response){
+        throw new Error("No recurring obligations returned");
+    }
+
+    setRecurringObligations(response)
   }
 
   useEffect(() => {
     load()
+    loadRecurring()
   }, []);
 
-  async function onSubmit(obligation: CreateObligationDto) {
+  async function onSubmit(obligation: ObligationSubmission) {
       await createObligation(obligation);
       await load();
 }
 
-  async function toggleComplete(event : ChangeEvent<HTMLInputElement>) {
-
-    const dto: UpdateObligtationCompleteDto = {
-      isComplete: event.target.checked
-  };
-      await markObligationComplete(event.target.value,dto)
-      await load()
+async function onSubmitRecurring(obligation: RecurringObligationSubmission) {
+  if("dueOn" in obligation){
+    await createRecurringObligation(obligation);
   }
 
+  await load();
+  await loadRecurring();
+
+}
 
   return (
     <main>
       <h1>Obligations</h1>
-      <ObligationForm onSubmit={(obligation) => onSubmit(obligation)}/>
+      <ObligationForm onSubmit={(obligation) => onSubmit(obligation)}/><br/>
+      <RecurringObligationForm onSubmit={(obligation) => onSubmitRecurring(obligation)}/>
       <ul>
-        {obligations.map((obligation : Obligation) => (
-          <div key={obligation.id}>
-            <Link  to={`/obligations/${obligation.id}`}>
-                  <h3>{obligation.id} - {obligation.title} - {obligation.dueOn} - {obligation.isComplete ? "Complete" : "Incomplete"} - {obligation.isRecurring ? "Recurring" : "Non-Recurring"} - {obligation.isRecurring && obligation.recurrenceFrequency}</h3>
-            </Link>
-            <input type="checkbox" onChange={toggleComplete} value={obligation.id} checked={obligation.isComplete}/>
-            </div>
-        ))}
+        <ObligationList obligations={obligations} />
+        <RecurringObligationList recurringObligations={recurringObligations}/>
       </ul>
     </main>
   )

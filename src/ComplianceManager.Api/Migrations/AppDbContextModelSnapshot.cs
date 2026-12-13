@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210144022_AddObligationRecurrence";
+    public override string LastMigrationId => "20261213112252_ConfigureRecurringCascadeDelete";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -51,11 +51,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("RecurrenceFrequency")
                     .HasColumnType("nvarchar(max)");
 
+                b.Property<int?>("RecurringObligationId")
+                    .HasColumnType("int");
+
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("RecurringObligationId");
 
                 b.ToTable("Obligations");
             });
@@ -68,12 +73,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("ObligationId")
+                b.Property<int?>("ObligationId")
                     .HasColumnType("int");
 
                 b.Property<string>("OriginalFileName")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
+
+                b.Property<int?>("RecurringObligationId")
+                    .HasColumnType("int");
 
                 b.HasKey("Id");
 
@@ -82,18 +90,60 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ObligationAttachments");
             });
 
+        modelBuilder.Entity("ComplianceManager.Api.Models.RecurringObligation", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("DueOn")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("OwnerId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("RecurrenceFrequency")
+                    .HasColumnType("int");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<bool>("isActive")
+                    .HasColumnType("bit");
+
+                b.HasKey("Id");
+
+                b.ToTable("RecurringObligations");
+            });
+
+        modelBuilder.Entity("ComplianceManager.Api.Models.Obligation", b =>
+            {
+                b.HasOne("ComplianceManager.Api.Models.RecurringObligation", null)
+                    .WithMany("Obligations")
+                    .HasForeignKey("RecurringObligationId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
         modelBuilder.Entity("ComplianceManager.Api.Models.ObligationAttachment", b =>
             {
                 b.HasOne("ComplianceManager.Api.Models.Obligation", null)
                     .WithMany("Attachments")
                     .HasForeignKey("ObligationId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
         modelBuilder.Entity("ComplianceManager.Api.Models.Obligation", b =>
             {
                 b.Navigation("Attachments");
+            });
+
+        modelBuilder.Entity("ComplianceManager.Api.Models.RecurringObligation", b =>
+            {
+                b.Navigation("Obligations");
             });
 #pragma warning restore 612, 618
     }

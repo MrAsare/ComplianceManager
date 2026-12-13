@@ -2,6 +2,7 @@ import { useEffect, useState} from 'react'
 import { deleteObligation, getObligation} from '../api/obligationsApi.js'
 import type { Obligation, ObligationAttachment } from '../types/obligation.js'
 import { Link, useNavigate, useParams } from 'react-router'
+import ViewSingleObligation from '../components/ViewSingleObligation.js'
 
 
 function ViewObligation() {
@@ -36,25 +37,7 @@ function ViewObligation() {
   return (
     <main>
       <h1>Obligation</h1>
-      <ul>
-        {obligation?.title}
-        {obligation?.attachments.map((attachment : ObligationAttachment) => (
-          <div key={attachment.id}><li>{attachment.originalFileName}</li></div>
-        ))}
-        <Link
-            to={`/obligations/${id}/edit`}
-            className="button"
-        >
-            Edit obligation
-        </Link>
-
-        <button
-            onClick={handleDelete}
-            className="button"
-        >
-            Delete obligation
-        </button>
-      </ul>
+      <ViewSingleObligation obligation={obligation}/>
     </main>
   )
 }
