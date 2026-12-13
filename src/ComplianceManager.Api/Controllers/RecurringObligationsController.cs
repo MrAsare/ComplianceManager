@@ -15,31 +15,32 @@ public class RecurringObligationsController : ControllerBase
     public RecurringObligationsController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll(){
-    var ownerId  = User.GetObjectId();
-    if (ownerId is null) return Unauthorized();
+    public async Task<IActionResult> GetAll()
+    {
+        var ownerId = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
 
-    var obligations = await _db.RecurringObligations
-        .Where(obligation => obligation.OwnerId == ownerId)
-        .Include(obligation => obligation.Obligations)
-        .Include(obligation => obligation.Attachments)
-        .ToListAsync();
+        var obligations = await _db.RecurringObligations
+            .Where(obligation => obligation.OwnerId == ownerId)
+            .Include(obligation => obligation.Obligations)
+            .Include(obligation => obligation.Attachments)
+            .ToListAsync();
 
         return Ok(obligations);
-}
+    }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
 
-    var ownerId  = User.GetObjectId();
-    if (ownerId is null) return Unauthorized();
+        var ownerId = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
 
-    var obligation = await _db.RecurringObligations
-        .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
-        .Include(obligation => obligation.Obligations)
-        .Include(obligation => obligation.Attachments)
-        .FirstOrDefaultAsync();
+        var obligation = await _db.RecurringObligations
+            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .Include(obligation => obligation.Obligations)
+            .Include(obligation => obligation.Attachments)
+            .FirstOrDefaultAsync();
 
         if (obligation is null)
             return NotFound();
@@ -47,28 +48,28 @@ public class RecurringObligationsController : ControllerBase
         return Ok(obligation);
     }
 
-        
+
     [HttpPost]
     public async Task<IActionResult> Create([FromForm] CreateRecurringObligationDTO obligationDTO, [FromForm] List<IFormFile> attachments)
     {
-        var ownerId  = User.GetObjectId();
+        var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         var recurringObligation = new RecurringObligation
-            {
-                Title = obligationDTO.Title,
-                DueOn = obligationDTO.DueOn,
-                OwnerId = ownerId,
-                RecurrenceFrequency = obligationDTO.RecurrenceFrequency, 
-            };
+        {
+            Title = obligationDTO.Title,
+            DueOn = obligationDTO.DueOn,
+            OwnerId = ownerId,
+            RecurrenceFrequency = obligationDTO.RecurrenceFrequency,
+        };
 
         _db.RecurringObligations.Add(recurringObligation);
-        
+
         await _db.SaveChangesAsync();
 
         foreach (var file in attachments)
         {
-           if (file.Length == 0) continue;
+            if (file.Length == 0) continue;
 
             _db.ObligationAttachments.Add(new ObligationAttachment
             {
@@ -76,10 +77,11 @@ public class RecurringObligationsController : ControllerBase
                 OriginalFileName = Path.GetFileName(file.FileName)
             });
         }
-        
+
         await _db.SaveChangesAsync();
 
-        var obligation = new Obligation {
+        var obligation = new Obligation
+        {
             Title = obligationDTO.Title,
             DueOn = obligationDTO.DueOn,
             OwnerId = ownerId,
@@ -93,8 +95,9 @@ public class RecurringObligationsController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, [FromForm] UpdateRecurringObligationDTO obligationDTO,[FromForm] List<IFormFile> attachments){
-        var ownerId  = User.GetObjectId();
+    public async Task<IActionResult> Update(int id, [FromForm] UpdateRecurringObligationDTO obligationDTO, [FromForm] List<IFormFile> attachments)
+    {
+        var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         var recurringObligation = await _db.RecurringObligations
@@ -102,7 +105,8 @@ public class RecurringObligationsController : ControllerBase
             .Include(obligation => obligation.Obligations)
             .FirstOrDefaultAsync();
 
-        if(recurringObligation == null){
+        if (recurringObligation == null)
+        {
             return NotFound();
         }
 
@@ -112,29 +116,31 @@ public class RecurringObligationsController : ControllerBase
 
         foreach (var file in attachments)
         {
-           if (file.Length == 0) continue;
+            if (file.Length == 0) continue;
             _db.ObligationAttachments.Add(new ObligationAttachment
             {
                 RecurringObligationId = recurringObligation.Id,
                 OriginalFileName = Path.GetFileName(file.FileName)
             });
         }
-        
+
         await _db.SaveChangesAsync();
 
         return NoContent();
-        }
+    }
 
     [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id){
-        var ownerId  = User.GetObjectId();
+    public async Task<IActionResult> Delete(int id)
+    {
+        var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         var obligation = await _db.RecurringObligations
             .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
             .FirstOrDefaultAsync();
 
-        if(obligation == null){
+        if (obligation == null)
+        {
             return NotFound();
         }
 
@@ -143,7 +149,7 @@ public class RecurringObligationsController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
 
-        }
+    }
 
     // [HttpPatch("{id}/completion")]
     // public async Task<IActionResult> MarkAsComplete(int id, [FromBody] UpdateObligationCompletionDto dto){

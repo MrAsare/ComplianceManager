@@ -1,6 +1,6 @@
 import { authHeaders } from "../auth";
 
-export async function apiRequest<T>(url : string, options: RequestInit = {}): Promise<T | null> {
+export async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T | null> {
     const headers = new Headers(await authHeaders());
 
     new Headers(options.headers).forEach((value, key) => {
@@ -9,7 +9,7 @@ export async function apiRequest<T>(url : string, options: RequestInit = {}): Pr
 
     const body = options.body
     if (body != null && !(body instanceof FormData)) {
-      headers.set('Content-Type', 'application/json')
+        headers.set('Content-Type', 'application/json')
     }
 
     const response = await fetch(url, {
@@ -28,11 +28,11 @@ export async function apiRequest<T>(url : string, options: RequestInit = {}): Pr
     return response.json() as Promise<T>;
 }
 
-async function getErrorMessage(response : Response) : Promise<string> {
+async function getErrorMessage(response: Response): Promise<string> {
     const contentType = response.headers.get("content-type");
 
     if (contentType?.includes("application/json")) {
-        const body : unknown = await response.json();
+        const body: unknown = await response.json();
 
         if (typeof body === "object" && body !== null) {
             const error = body as Record<string, unknown>;

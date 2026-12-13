@@ -7,8 +7,8 @@ export interface Obligation {
     dueOn: string;
     isComplete: boolean;
     completedAt: string;
-    RecurringObligationId : number | null;
-    recurringObligation : RecurringObligation | null;
+    RecurringObligationId: number | null;
+    recurringObligation: RecurringObligation | null;
 }
 
 export interface RecurringObligation {
@@ -29,12 +29,12 @@ export interface ObligationAttachment {
     originalFileName: string;
 }
 
-export interface CreateObligationDto extends ObligationFormData {}
+export interface CreateObligationDto extends ObligationFormData { }
 
-export interface UpdateObligationDto extends ObligationFormData {}
+export interface UpdateObligationDto extends ObligationFormData { }
 
 export interface UpdateObligtationCompleteDto {
-    isComplete : boolean
+    isComplete: boolean
 }
 
 export interface ObligationFormData {
@@ -53,7 +53,7 @@ export type RecurringObligationSubmission =
     | UpdateRecurringObligationDto
 
 export interface CreateRecurringObligationDto {
-    title : string;
+    title: string;
     recurrenceFrequency: RecurrenceFrequency;
     attachments: File[];
 
@@ -61,7 +61,7 @@ export interface CreateRecurringObligationDto {
 }
 
 export interface UpdateRecurringObligationDto {
-    title : string;
+    title: string;
     recurrenceFrequency: RecurrenceFrequency;
     attachments: File[];
 

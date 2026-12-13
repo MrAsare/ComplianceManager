@@ -1,66 +1,66 @@
-import { ChangeEvent, ChangeEventHandler, useEffect, useState} from 'react'
-import { createObligation, createRecurringObligation, getObligations, getRecurringObligations, markObligationComplete, updateObligation, updateRecurringObligation} from '../api/obligationsApi.js'
-import { UpdateObligtationCompleteDto, Obligation, ObligationSubmission, CreateRecurringObligationDto, RecurringObligation, RecurringObligationSubmission} from '../types/obligation.js'
-import { Link, useParams} from 'react-router'
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router'
+import { createObligation, createRecurringObligation, getObligations, getRecurringObligations } from '../api/obligationsApi.js'
 import ObligationForm from '../components/ObligationForm.js'
 import ObligationList from '../components/ObligationList.js'
-import RecurringObligationList from '../components/RecurringObligationList.js'
 import RecurringObligationForm from '../components/RecurringObligationForm.js'
+import RecurringObligationList from '../components/RecurringObligationList.js'
+import { Obligation, ObligationSubmission, RecurringObligation, RecurringObligationSubmission } from '../types/obligation.js'
 
 
 
 function Dashboard() {
-  const [obligations, setObligations] = useState<Obligation[]>([])
-  const [recurringObligations, setRecurringObligations] = useState<RecurringObligation[]>([])
-  const {id} = useParams();
+    const [obligations, setObligations] = useState<Obligation[]>([])
+    const [recurringObligations, setRecurringObligations] = useState<RecurringObligation[]>([])
+    const { id } = useParams();
 
-  async function load() {
-    const response = await getObligations()
-    if(!response){
-        throw new Error("No obligations returned");
-    }
-    setObligations(response)  
-  }
-
-  async function loadRecurring() {
-    const response = await getRecurringObligations()
-    if(!response){
-        throw new Error("No recurring obligations returned");
+    async function load() {
+        const response = await getObligations()
+        if (!response) {
+            throw new Error("No obligations returned");
+        }
+        setObligations(response)
     }
 
-    setRecurringObligations(response)
-  }
+    async function loadRecurring() {
+        const response = await getRecurringObligations()
+        if (!response) {
+            throw new Error("No recurring obligations returned");
+        }
 
-  useEffect(() => {
-    load()
-    loadRecurring()
-  }, []);
+        setRecurringObligations(response)
+    }
 
-  async function onSubmit(obligation: ObligationSubmission) {
-      await createObligation(obligation);
-      await load();
-}
+    useEffect(() => {
+        load()
+        loadRecurring()
+    }, []);
 
-async function onSubmitRecurring(obligation: RecurringObligationSubmission) {
-  if("dueOn" in obligation){
-    await createRecurringObligation(obligation);
-  }
+    async function onSubmit(obligation: ObligationSubmission) {
+        await createObligation(obligation);
+        await load();
+    }
 
-  await load();
-  await loadRecurring();
+    async function onSubmitRecurring(obligation: RecurringObligationSubmission) {
+        if ("dueOn" in obligation) {
+            await createRecurringObligation(obligation);
+        }
 
-}
+        await load();
+        await loadRecurring();
 
-  return (
-    <main>
-      <h1>Obligations</h1>
-      <ObligationForm onSubmit={(obligation) => onSubmit(obligation)}/><br/>
-      <RecurringObligationForm onSubmit={(obligation) => onSubmitRecurring(obligation)}/>
-      <ul>
-        <ObligationList obligations={obligations} />
-        <RecurringObligationList recurringObligations={recurringObligations}/>
-      </ul>
-    </main>
-  )
+    }
+
+    return (
+        <main>
+            <h1>Obligations</h1>
+            <ObligationForm onSubmit={(obligation) => onSubmit(obligation)} /><br />
+            <RecurringObligationForm onSubmit={(obligation) => onSubmitRecurring(obligation)} />
+            <ul>
+                <ObligationList obligations={obligations} />
+                <RecurringObligationList recurringObligations={recurringObligations} />
+            </ul>
+        </main>
+    )
 }
 export default Dashboard

@@ -1,26 +1,26 @@
-import type { CreateObligationDto, CreateRecurringObligationDto, Obligation, ObligationSubmission, RecurringObligation, UpdateObligationDto, UpdateObligtationCompleteDto, UpdateRecurringObligationDto} from "../types/obligation";
+import type { CreateObligationDto, CreateRecurringObligationDto, Obligation, RecurringObligation, UpdateObligationDto, UpdateObligtationCompleteDto, UpdateRecurringObligationDto } from "../types/obligation";
 import { apiRequest } from "./api";
 
 const api = "http://localhost:5143/api/Obligations";
 const apiRecurring = "http://localhost:5143/api/RecurringObligations";
 
-export function getObligations() : Promise<Obligation[]> {
+export function getObligations(): Promise<Obligation[]> {
     return apiRequest(api) as Promise<Obligation[]>;
 }
 
-export function getRecurringObligations() : Promise<RecurringObligation[]> {
+export function getRecurringObligations(): Promise<RecurringObligation[]> {
     return apiRequest(apiRecurring) as Promise<RecurringObligation[]>;
 }
 
-export function getRecurringObligation(id? : string) : Promise<RecurringObligation | null> {
+export function getRecurringObligation(id?: string): Promise<RecurringObligation | null> {
     return apiRequest<RecurringObligation>(`${apiRecurring}/${id}`)
 }
 
-export function getObligation(id? : string) : Promise<Obligation | null> {
+export function getObligation(id?: string): Promise<Obligation | null> {
     return apiRequest<Obligation>(`${api}/${id}`)
 }
 
-export function createObligation(obligation : CreateObligationDto) : Promise<Obligation> {
+export function createObligation(obligation: CreateObligationDto): Promise<Obligation> {
     const formData = new FormData();
 
     formData.append("title", obligation.title);
@@ -36,7 +36,7 @@ export function createObligation(obligation : CreateObligationDto) : Promise<Obl
     }) as Promise<Obligation>;
 }
 
-export function createRecurringObligation(obligation : CreateRecurringObligationDto) : Promise<RecurringObligation> {
+export function createRecurringObligation(obligation: CreateRecurringObligationDto): Promise<RecurringObligation> {
     const formData = new FormData();
 
     formData.append("title", obligation.title);
@@ -53,14 +53,14 @@ export function createRecurringObligation(obligation : CreateRecurringObligation
     }) as Promise<RecurringObligation>;
 }
 
-export function updateObligation(obligation : UpdateObligationDto, id : string) : Promise<Obligation> {
+export function updateObligation(obligation: UpdateObligationDto, id: string): Promise<Obligation> {
     const formData = new FormData();
 
     formData.append("title", obligation.title);
     formData.append("dueOn", obligation.dueOn);
     formData.append("id", id)
     formData.append("isComplete", String(obligation.isComplete))
-    
+
     obligation.attachments.forEach(file => {
         formData.append("attachments", file);
     });
@@ -71,7 +71,7 @@ export function updateObligation(obligation : UpdateObligationDto, id : string) 
     }) as Promise<Obligation>;
 }
 
-export function updateRecurringObligation(obligation : UpdateRecurringObligationDto, id : string) : Promise<RecurringObligation> {
+export function updateRecurringObligation(obligation: UpdateRecurringObligationDto, id: string): Promise<RecurringObligation> {
     const formData = new FormData();
 
     formData.append("title", obligation.title);
@@ -85,19 +85,19 @@ export function updateRecurringObligation(obligation : UpdateRecurringObligation
     }) as Promise<RecurringObligation>;
 }
 
-export function deleteObligation(id : string) : Promise<Obligation | null> {
+export function deleteObligation(id: string): Promise<Obligation | null> {
     return apiRequest<Obligation>(`${api}/${id}`, {
         method: "DELETE",
     }) as Promise<Obligation>;
 }
 
-export function deleteRecurringObligation(id : string) : Promise<RecurringObligation | null> {
+export function deleteRecurringObligation(id: string): Promise<RecurringObligation | null> {
     return apiRequest<RecurringObligation>(`${apiRecurring}/${id}`, {
         method: "DELETE",
     }) as Promise<RecurringObligation>;
 }
 
-export function markObligationComplete(id : string, updateDto : UpdateObligtationCompleteDto ) : Promise<Obligation | null> {
+export function markObligationComplete(id: string, updateDto: UpdateObligtationCompleteDto): Promise<Obligation | null> {
     return apiRequest<Obligation>(`${api}/${id}/completion`, {
         method: "PATCH",
         headers: {

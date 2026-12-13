@@ -15,29 +15,30 @@ public class ObligationsController : ControllerBase
     public ObligationsController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll(){
-    var ownerId  = User.GetObjectId();
-    if (ownerId is null) return Unauthorized();
+    public async Task<IActionResult> GetAll()
+    {
+        var ownerId = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
 
-    var obligations = await _db.Obligations
-        .Where(obligation => obligation.OwnerId == ownerId)
-        .Include(obligation => obligation.Attachments)
-        .ToListAsync();
+        var obligations = await _db.Obligations
+            .Where(obligation => obligation.OwnerId == ownerId)
+            .Include(obligation => obligation.Attachments)
+            .ToListAsync();
 
         return Ok(obligations);
-}
+    }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
 
-    var ownerId  = User.GetObjectId();
-    if (ownerId is null) return Unauthorized();
+        var ownerId = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
 
-    var obligation = await _db.Obligations
-        .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
-        .Include(obligation => obligation.Attachments)
-        .FirstOrDefaultAsync();
+        var obligation = await _db.Obligations
+            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .Include(obligation => obligation.Attachments)
+            .FirstOrDefaultAsync();
 
         if (obligation is null)
             return NotFound();
@@ -45,20 +46,20 @@ public class ObligationsController : ControllerBase
         return Ok(obligation);
     }
 
-        
+
     [HttpPost]
     public async Task<IActionResult> Create([FromForm] CreateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments)
     {
-        var ownerId  = User.GetObjectId();
+        var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         var obligation = new Obligation
-            {
-                Title = obligationDTO.Title,
-                DueOn = obligationDTO.DueOn,
-                OwnerId = ownerId,
-                IsComplete = obligationDTO.IsComplete,
-            };
+        {
+            Title = obligationDTO.Title,
+            DueOn = obligationDTO.DueOn,
+            OwnerId = ownerId,
+            IsComplete = obligationDTO.IsComplete,
+        };
 
 
         _db.Obligations.Add(obligation);
@@ -66,7 +67,7 @@ public class ObligationsController : ControllerBase
 
         foreach (var file in attachments)
         {
-           if (file.Length == 0) continue;
+            if (file.Length == 0) continue;
             _db.ObligationAttachments.Add(new ObligationAttachment
             {
                 ObligationId = obligation.Id,
@@ -78,13 +79,14 @@ public class ObligationsController : ControllerBase
         {
             await _db.SaveChangesAsync();
         }
-        
+
         return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, [FromForm] UpdateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments){
-        var ownerId  = User.GetObjectId();
+    public async Task<IActionResult> Update(int id, [FromForm] UpdateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments)
+    {
+        var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         var obligation = await _db.Obligations
@@ -92,7 +94,8 @@ public class ObligationsController : ControllerBase
             .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
-        if(obligation == null){
+        if (obligation == null)
+        {
             return NotFound();
         }
 
@@ -104,7 +107,7 @@ public class ObligationsController : ControllerBase
 
         foreach (var file in attachments)
         {
-           if (file.Length == 0) continue;
+            if (file.Length == 0) continue;
             _db.ObligationAttachments.Add(new ObligationAttachment
             {
                 ObligationId = obligation.Id,
@@ -115,18 +118,20 @@ public class ObligationsController : ControllerBase
         await _db.SaveChangesAsync();
 
         return NoContent();
-        }
+    }
 
     [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id){
-        var ownerId  = User.GetObjectId();
+    public async Task<IActionResult> Delete(int id)
+    {
+        var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         var obligation = await _db.Obligations
             .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
             .FirstOrDefaultAsync();
 
-        if(obligation == null){
+        if (obligation == null)
+        {
             return NotFound();
         }
 
@@ -134,11 +139,12 @@ public class ObligationsController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
 
-        }
+    }
 
     [HttpPatch("{id}/completion")]
-    public async Task<IActionResult> MarkAsComplete(int id, [FromBody] UpdateObligationCompletionDto dto){
-        var ownerId  = User.GetObjectId();
+    public async Task<IActionResult> MarkAsComplete(int id, [FromBody] UpdateObligationCompletionDto dto)
+    {
+        var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
         var obligation = await _db.Obligations
@@ -146,7 +152,8 @@ public class ObligationsController : ControllerBase
             .FirstOrDefaultAsync();
 
 
-        if(obligation == null){
+        if (obligation == null)
+        {
             return NotFound();
         }
 

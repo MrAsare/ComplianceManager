@@ -1,12 +1,9 @@
 ﻿using System.Data;
-using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
 using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
-using ComplianceManager.Api.Enums;
 using ComplianceManager.Api.Models;
-using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -64,7 +61,7 @@ public class ObligationsControllerTests
 
         var user = new ClaimsPrincipal(
             new ClaimsIdentity(
-                includeObjectId ? new[] { new Claim("oid", userId) } : [] ,
+                includeObjectId ? new[] { new Claim("oid", userId) } : [],
                 "Test"
             )
         );
@@ -95,7 +92,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db,user1Obligation.OwnerId);
+        var controller = CreateAuthenticatedUser(db, user1Obligation.OwnerId);
 
         var result = await controller.GetAll();
 
@@ -112,7 +109,8 @@ public class ObligationsControllerTests
     }
 
     [Fact]
-    public async Task GetById_ReturnsNotFoundForAnotherUsersObligation(){
+    public async Task GetById_ReturnsNotFoundForAnotherUsersObligation()
+    {
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
         await using var _db = db;
@@ -124,7 +122,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db,user1Obligation.OwnerId);
+        var controller = CreateAuthenticatedUser(db, user1Obligation.OwnerId);
 
         var result = await controller.GetById(user2Obligation.Id);
 
@@ -133,30 +131,33 @@ public class ObligationsControllerTests
     }
 
     [Fact]
-    public async Task Delete_DeletesObligationAndAttachments(){
+    public async Task Delete_DeletesObligationAndAttachments()
+    {
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
         await using var _db = db;
 
         var user1Obligation = CreateUser1Obligation();
-        
+
         db.Obligations.Add(user1Obligation);
 
         await db.SaveChangesAsync();
 
-        var attachment = new ObligationAttachment{
-            ObligationId = user1Obligation.Id 
+        var attachment = new ObligationAttachment
+        {
+            ObligationId = user1Obligation.Id
         };
 
-        var attachment2 = new ObligationAttachment{
-            ObligationId = user1Obligation.Id 
+        var attachment2 = new ObligationAttachment
+        {
+            ObligationId = user1Obligation.Id
         };
 
-        db.ObligationAttachments.AddRange(attachment,attachment2);
+        db.ObligationAttachments.AddRange(attachment, attachment2);
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db,user1Obligation.OwnerId);
+        var controller = CreateAuthenticatedUser(db, user1Obligation.OwnerId);
         var result = await controller.Delete(user1Obligation.Id);
         var check_attachment = await db.ObligationAttachments
         .Where(attachment => attachment.ObligationId == user1Obligation.Id)
@@ -173,7 +174,8 @@ public class ObligationsControllerTests
 
     }
     [Fact]
-    public async Task GetAll_NoObligationsReturnsEmpty(){
+    public async Task GetAll_NoObligationsReturnsEmpty()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
@@ -184,7 +186,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db,user1ID);
+        var controller = CreateAuthenticatedUser(db, user1ID);
 
         var result = await controller.GetAll();
 
@@ -199,7 +201,8 @@ public class ObligationsControllerTests
     }
 
     [Fact]
-    public async Task GetAll_NoObjectIDReturnsUnauthorised(){
+    public async Task GetAll_NoObjectIDReturnsUnauthorised()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
@@ -207,7 +210,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db,user1ID,false);
+        var controller = CreateAuthenticatedUser(db, user1ID, false);
 
         var result = await controller.GetAll();
 
@@ -216,13 +219,14 @@ public class ObligationsControllerTests
     }
 
     [Fact]
-    public async Task GetById_ReturnsUsersObligation(){
+    public async Task GetById_ReturnsUsersObligation()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
         await using var _db = db;
 
-        var controller = CreateAuthenticatedUser(db,user1ID);
+        var controller = CreateAuthenticatedUser(db, user1ID);
 
         var user1Obligation = CreateUser1Obligation();
 
@@ -242,13 +246,14 @@ public class ObligationsControllerTests
     }
 
     [Fact]
-    public async Task GetById_NotFoundForNonExistentID(){
+    public async Task GetById_NotFoundForNonExistentID()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
         await using var _db = db;
 
-        var controller = CreateAuthenticatedUser(db,user1ID);
+        var controller = CreateAuthenticatedUser(db, user1ID);
 
         var user1Obligation = CreateUser1Obligation();
 
@@ -262,7 +267,8 @@ public class ObligationsControllerTests
     }
 
     [Fact]
-    public async Task Create_CreateValidUserAndAttachments(){
+    public async Task Create_CreateValidUserAndAttachments()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
@@ -270,7 +276,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db,user1ID);
+        var controller = CreateAuthenticatedUser(db, user1ID);
 
         CreateObligationDto dto = new CreateObligationDto();
         dto.Title = user1Obligation.Title;
@@ -283,8 +289,8 @@ public class ObligationsControllerTests
             MakeFile("b.pdf", "other content"),
         };
 
-        var createObligation = await controller.Create(dto,files);
-        
+        var createObligation = await controller.Create(dto, files);
+
         await db.SaveChangesAsync();
 
         var createdResult = Assert.IsType<CreatedAtActionResult>(createObligation);
@@ -303,12 +309,13 @@ public class ObligationsControllerTests
         Assert.IsType<ObligationAttachment>(firstFile);
         Assert.Equal("a.pdf", firstFile.OriginalFileName);
         Assert.Equal(savedObligation.Id, firstFile.ObligationId);
-        Assert.Equal(user1Obligation.IsComplete, savedObligation.IsComplete );
+        Assert.Equal(user1Obligation.IsComplete, savedObligation.IsComplete);
 
     }
 
     [Fact]
-    public async Task Update_NoContentSuccessfulUpdate(){
+    public async Task Update_NoContentSuccessfulUpdate()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
@@ -317,7 +324,7 @@ public class ObligationsControllerTests
         var user1Obligation = CreateUser1Obligation();
         var user2Obligation = CreateUser2Obligation();
 
-        var controller = CreateAuthenticatedUser(db,user1ID);
+        var controller = CreateAuthenticatedUser(db, user1ID);
 
 
         CreateObligationDto createDto = new CreateObligationDto();
@@ -338,10 +345,11 @@ public class ObligationsControllerTests
         };
 
         db.Obligations.Add(user1Obligation);
-        
+
         await db.SaveChangesAsync();
-        
-        var attachment = new ObligationAttachment{
+
+        var attachment = new ObligationAttachment
+        {
             ObligationId = user1Obligation.Id,
             OriginalFileName = "originalName"
         };
@@ -350,7 +358,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var updateObligation = await controller.Update(user1Obligation.Id, updateDto ,files);
+        var updateObligation = await controller.Update(user1Obligation.Id, updateDto, files);
 
         var updated = await db.Obligations
             .AsNoTracking()
@@ -369,14 +377,15 @@ public class ObligationsControllerTests
         Assert.Equal(updateDto.Title, updated.Title);
         Assert.Equal(updateDto.DueOn, updated.DueOn);
         Assert.Equal(user1ID, updated.OwnerId);
-        Assert.Equal(updateDto.IsComplete, updated.IsComplete );
-        
+        Assert.Equal(updateDto.IsComplete, updated.IsComplete);
+
         var createdResult = Assert.IsType<NoContentResult>(updateObligation);
 
     }
 
     [Fact]
-    public async Task Update_AnotherUsersObligationUnchanged(){
+    public async Task Update_AnotherUsersObligationUnchanged()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
@@ -384,7 +393,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db,user2ID);
+        var controller = CreateAuthenticatedUser(db, user2ID);
 
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
@@ -401,10 +410,11 @@ public class ObligationsControllerTests
         };
 
         db.Obligations.Add(user1Obligation);
-        
+
         await db.SaveChangesAsync();
-        
-        var attachment = new ObligationAttachment{
+
+        var attachment = new ObligationAttachment
+        {
             ObligationId = user1Obligation.Id,
             OriginalFileName = "originalName"
         };
@@ -413,7 +423,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var updateObligation = await controller.Update(user1Obligation.Id, updateDto ,files);
+        var updateObligation = await controller.Update(user1Obligation.Id, updateDto, files);
 
         Assert.IsType<NotFoundResult>(updateObligation);
 
@@ -432,11 +442,12 @@ public class ObligationsControllerTests
         Assert.Equal(user1Obligation.Title, updated.Title);
         Assert.Equal(user1Obligation.DueOn, updated.DueOn);
         Assert.Equal(user1Obligation.Id, updated.Id);
-        
+
     }
 
     [Fact]
-    public async Task Update_NonExistenIdNotFound(){
+    public async Task Update_NonExistenIdNotFound()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
@@ -444,7 +455,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db,user1ID);
+        var controller = CreateAuthenticatedUser(db, user1ID);
 
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
@@ -460,10 +471,11 @@ public class ObligationsControllerTests
         };
 
         db.Obligations.Add(user1Obligation);
-        
+
         await db.SaveChangesAsync();
-        
-        var attachment = new ObligationAttachment{
+
+        var attachment = new ObligationAttachment
+        {
             ObligationId = user1Obligation.Id,
             OriginalFileName = "originalName"
         };
@@ -472,7 +484,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var updateObligation = await controller.Update(user1Obligation.Id + 1, updateDto ,files);
+        var updateObligation = await controller.Update(user1Obligation.Id + 1, updateDto, files);
 
         var attachments = await db.ObligationAttachments
             .AsNoTracking()
@@ -480,11 +492,12 @@ public class ObligationsControllerTests
             .ToListAsync();
 
         Assert.IsType<NotFoundResult>(updateObligation);
-        
+
     }
 
     [Fact]
-    public async Task Delete_AnotherUsersObligationUnchanged(){
+    public async Task Delete_AnotherUsersObligationUnchanged()
+    {
 
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
@@ -492,7 +505,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db,user2ID);
+        var controller = CreateAuthenticatedUser(db, user2ID);
 
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
@@ -506,10 +519,11 @@ public class ObligationsControllerTests
         };
 
         db.Obligations.Add(user1Obligation);
-        
+
         await db.SaveChangesAsync();
-        
-        var attachment = new ObligationAttachment{
+
+        var attachment = new ObligationAttachment
+        {
             ObligationId = user1Obligation.Id,
             OriginalFileName = "originalName"
         };
@@ -534,19 +548,20 @@ public class ObligationsControllerTests
         Assert.Equal(user1Obligation.Title, updated.Title);
         Assert.Equal(user1Obligation.DueOn, updated.DueOn);
         Assert.Equal(user1Obligation.Id, updated.Id);
-        
+
     }
 
     [Fact]
-    public async Task Patch_CompletionStatusUpdate(){
-    
+    public async Task Patch_CompletionStatusUpdate()
+    {
+
         var (connection, db) = await CreateDatabase();
         await using var _ = connection;
         await using var _db = db;
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db,user1ID);
+        var controller = CreateAuthenticatedUser(db, user1ID);
 
         UpdateObligationCompletionDto updateDto = new UpdateObligationCompletionDto();
         updateDto.IsComplete = true;

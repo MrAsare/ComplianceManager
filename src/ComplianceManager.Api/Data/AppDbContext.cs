@@ -29,7 +29,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(o => o.RecurringObligationId)
             .OnDelete(DeleteBehavior.Cascade);
     }
-    
 
 }
 
@@ -46,6 +45,6 @@ public class AppDbContext : DbContext
 
 
 
-                        
+
 
 

@@ -5,7 +5,7 @@ public class Obligation
     public int Id { get; set; }
     public string Title { get; set; } = "";
     public DateTime DueOn { get; set; }
-    public bool IsComplete {get; set;} = false;
+    public bool IsComplete { get; set; } = false;
 
     public ICollection<ObligationAttachment> Attachments { get; set; }
     = new List<ObligationAttachment>();

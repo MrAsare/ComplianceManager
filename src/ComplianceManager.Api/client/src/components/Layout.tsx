@@ -12,18 +12,18 @@ function Layout() {
         <div>
             <nav>
                 <Link to="/">Home</Link>
-                      {objectId ? (
-                        <div>
-                    <p>Signed in as {objectName}</p>
-                    <button type="button" onClick={() => instance.logoutRedirect()}>
-                    Sign out
-                  </button>
-                  </div>
-                  ) : (
+                {objectId ? (
+                    <div>
+                        <p>Signed in as {objectName}</p>
+                        <button type="button" onClick={() => instance.logoutRedirect()}>
+                            Sign out
+                        </button>
+                    </div>
+                ) : (
                     <button type="button" onClick={() => instance.loginRedirect({ scopes: [apiScope] })}>
-                      Sign in
+                        Sign in
                     </button>
-            )}
+                )}
             </nav>
             <main>
                 <Outlet />
