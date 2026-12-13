@@ -30,15 +30,33 @@ public class ObligationsControllerTests
         Title = "User 1 obligation",
         DueOn = DateTime.Today,
         OwnerId = user1ID,
-        IsComplete = false,
+        IsComplete = true,
     };
     private static Obligation CreateUser2Obligation() => new()
     {
         Title = "User 2 obligation",
         DueOn = DateTime.Today,
         OwnerId = user2ID,
-        IsComplete = false,
+        IsComplete = true,
     };
+
+    private static RecurringObligation CreateUser1RecurringObligation() => new()
+    {
+        Title = "User 1 obligation recurring",
+        DueOn = DateTime.Today,
+        OwnerId = user1ID,
+        RecurrenceFrequency = Enums.RecurrenceFrequency.Monthly,
+        IsActive = false
+    };
+    private static RecurringObligation CreateUser2RecurringObligation() => new()
+    {
+        Title = "User 2 obligation recurring",
+        DueOn = DateTime.Today,
+        OwnerId = user2ID,
+        RecurrenceFrequency = Enums.RecurrenceFrequency.Quarterly,
+        IsActive = true
+    };
+
 
     private async Task<(SqliteConnection Connection, AppDbContext Db)> CreateDatabase()
     {
@@ -55,9 +73,31 @@ public class ObligationsControllerTests
         return (connection, db);
     }
 
-    private ObligationsController CreateAuthenticatedUser(AppDbContext db, string userId, bool includeObjectId = true)
+    private ObligationsController CreateAuthenticatedUserForObligations(AppDbContext db, string userId, bool includeObjectId = true)
     {
         var controller = new ObligationsController(db);
+
+        var user = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                includeObjectId ? new[] { new Claim("oid", userId) } : [],
+                "Test"
+            )
+        );
+
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = user
+            }
+        };
+
+        return controller;
+    }
+
+    private RecurringObligationsController CreateAuthenticatedUserForRecurringObligations(AppDbContext db, string userId, bool includeObjectId = true)
+    {
+        var controller = new RecurringObligationsController(db);
 
         var user = new ClaimsPrincipal(
             new ClaimsIdentity(
@@ -92,7 +132,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db, user1Obligation.OwnerId);
+        var controller = CreateAuthenticatedUserForObligations(db, user1Obligation.OwnerId);
 
         var result = await controller.GetAll();
 
@@ -104,8 +144,8 @@ public class ObligationsControllerTests
 
         var returnedObligation = Assert.Single(obligations);
 
-        Assert.Equal("User 1 obligation", returnedObligation.Title);
-        Assert.Equal("user-1", returnedObligation.OwnerId);
+        Assert.Equal(user1Obligation.Title, returnedObligation.Title);
+        Assert.Equal(user1ID, returnedObligation.OwnerId);
     }
 
     [Fact]
@@ -122,7 +162,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db, user1Obligation.OwnerId);
+        var controller = CreateAuthenticatedUserForObligations(db, user1Obligation.OwnerId);
 
         var result = await controller.GetById(user2Obligation.Id);
 
@@ -157,7 +197,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db, user1Obligation.OwnerId);
+        var controller = CreateAuthenticatedUserForObligations(db, user1Obligation.OwnerId);
         var result = await controller.Delete(user1Obligation.Id);
         var check_attachment = await db.ObligationAttachments
         .Where(attachment => attachment.ObligationId == user1Obligation.Id)
@@ -186,7 +226,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db, user1ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
         var result = await controller.GetAll();
 
@@ -210,7 +250,7 @@ public class ObligationsControllerTests
 
         await db.SaveChangesAsync();
 
-        var controller = CreateAuthenticatedUser(db, user1ID, false);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID, false);
 
         var result = await controller.GetAll();
 
@@ -226,7 +266,7 @@ public class ObligationsControllerTests
         await using var _ = connection;
         await using var _db = db;
 
-        var controller = CreateAuthenticatedUser(db, user1ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
         var user1Obligation = CreateUser1Obligation();
 
@@ -253,7 +293,7 @@ public class ObligationsControllerTests
         await using var _ = connection;
         await using var _db = db;
 
-        var controller = CreateAuthenticatedUser(db, user1ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
         var user1Obligation = CreateUser1Obligation();
 
@@ -276,7 +316,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db, user1ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
         CreateObligationDto dto = new CreateObligationDto();
         dto.Title = user1Obligation.Title;
@@ -324,7 +364,7 @@ public class ObligationsControllerTests
         var user1Obligation = CreateUser1Obligation();
         var user2Obligation = CreateUser2Obligation();
 
-        var controller = CreateAuthenticatedUser(db, user1ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
 
         CreateObligationDto createDto = new CreateObligationDto();
@@ -393,7 +433,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db, user2ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user2ID);
 
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
@@ -455,7 +495,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db, user1ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
@@ -505,7 +545,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db, user2ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user2ID);
 
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
@@ -561,7 +601,7 @@ public class ObligationsControllerTests
 
         var user1Obligation = CreateUser1Obligation();
 
-        var controller = CreateAuthenticatedUser(db, user1ID);
+        var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
         UpdateObligationCompletionDto updateDto = new UpdateObligationCompletionDto();
         updateDto.IsComplete = true;
@@ -580,5 +620,58 @@ public class ObligationsControllerTests
 
     }
 
+    [Fact]
+    public async Task Create_CreateRecurringValidUserAndAttachments()
+    {
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1RecurringObligation();
+
+        var controller = CreateAuthenticatedUserForRecurringObligations(db, user1ID);
+
+        CreateRecurringObligationDTO dto = new CreateRecurringObligationDTO();
+        dto.Title = user1Obligation.Title;
+        dto.DueOn = user1Obligation.DueOn;
+        dto.RecurrenceFrequency = user1Obligation.RecurrenceFrequency;
+
+        var files = new List<IFormFile>
+        {
+            MakeFile("a.pdf"),
+            MakeFile("b.pdf", "other content"),
+        };
+
+        var createObligation = await controller.Create(dto, files);
+
+        await db.SaveChangesAsync();
+
+        var createdResult = Assert.IsType<CreatedAtActionResult>(createObligation);
+        var savedObligation = Assert.IsType<RecurringObligation>(createdResult.Value);
+        Assert.Equal(user1ID, savedObligation.OwnerId);
+
+        var obligations = Assert.IsAssignableFrom<ICollection<Obligation>>(savedObligation.Obligations);
+        Assert.NotEmpty(savedObligation.Obligations);
+        var first = obligations.First();
+        Assert.Empty(first.Attachments);
+        Assert.Equal(savedObligation.DueOn, first.DueOn);
+        Assert.False(first.IsComplete);
+        Assert.Equal(savedObligation.Id, first.RecurringObligationId);
+        Assert.Equal(savedObligation.Title, first.Title);
+
+        Assert.Equal(nameof(RecurringObligationsController.GetById), createdResult.ActionName);
+        Assert.Equal(savedObligation.Id, createdResult.RouteValues?["id"]);
+
+        var matchingAttachments = await db.ObligationAttachments.ToListAsync();
+
+        Assert.Equal(files.Count(), matchingAttachments.Count());
+
+        var firstFile = matchingAttachments.FirstOrDefault();
+        Assert.IsType<ObligationAttachment>(firstFile);
+        Assert.Equal("a.pdf", firstFile.OriginalFileName);
+        Assert.Equal(savedObligation.Id, firstFile.RecurringObligationId);
+
+    }
 
 }

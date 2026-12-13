@@ -112,7 +112,7 @@ public class RecurringObligationsController : ControllerBase
 
         recurringObligation.Title = obligationDTO.Title;
         recurringObligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency;
-        recurringObligation.isActive = obligationDTO.IsActive;
+        recurringObligation.IsActive = obligationDTO.IsActive;
 
         foreach (var file in attachments)
         {
