@@ -110,6 +110,8 @@ public class RecurringObligationsController : ControllerBase
             return NotFound();
         }
 
+        _db.ObligationAttachments.RemoveRange(recurringObligation.Attachments);
+
         recurringObligation.Title = obligationDTO.Title;
         recurringObligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency;
         recurringObligation.IsActive = obligationDTO.IsActive;

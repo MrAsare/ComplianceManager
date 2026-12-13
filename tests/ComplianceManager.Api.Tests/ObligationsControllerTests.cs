@@ -674,4 +674,74 @@ public class ObligationsControllerTests
 
     }
 
+    [Fact]
+    public async Task Update_NoContentSuccessfulUpdateRecurring()
+    {
+
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1RecurringObligation();
+        var user2Obligation = CreateUser2RecurringObligation();
+
+        var controller = CreateAuthenticatedUserForRecurringObligations(db, user1ID);
+
+        CreateRecurringObligationDTO createDto = new CreateRecurringObligationDTO();
+        createDto.Title = user1Obligation.Title;
+        createDto.DueOn = user1Obligation.DueOn;
+        createDto.RecurrenceFrequency = user1Obligation.RecurrenceFrequency;
+
+        UpdateRecurringObligationDTO updateDto = new UpdateRecurringObligationDTO();
+        updateDto.Title = user2Obligation.Title;
+        updateDto.DueOn = user2Obligation.DueOn;
+        updateDto.RecurrenceFrequency = user2Obligation.RecurrenceFrequency;
+
+
+        var files = new List<IFormFile>
+        {
+            MakeFile("a.pdf"),
+            MakeFile("b.pdf", "other content"),
+        };
+
+        db.RecurringObligations.Add(user1Obligation);
+
+        await db.SaveChangesAsync();
+
+
+        var attachment = new ObligationAttachment
+        {
+            RecurringObligationId = user1Obligation.Id,
+            OriginalFileName = "originalName"
+        };
+
+        db.ObligationAttachments.Add(attachment);
+
+        await db.SaveChangesAsync();
+
+        var updateObligation = await controller.Update(user1Obligation.Id, updateDto, files);
+
+        var updated = await db.RecurringObligations
+            .AsNoTracking()
+            .SingleAsync(o => o.Id == user1Obligation.Id);
+
+        var attachments = await db.ObligationAttachments
+            .AsNoTracking()
+            .Where(a => a.RecurringObligationId == user1Obligation.Id)
+            .ToListAsync();
+
+        Assert.Equal(2, attachments.Count);
+        Assert.Contains(attachments, a => a.OriginalFileName == "a.pdf");
+        Assert.Contains(attachments, a => a.OriginalFileName == "b.pdf");
+        Assert.DoesNotContain(attachments, a => a.OriginalFileName == "originalName");
+
+        Assert.Equal(updateDto.Title, updated.Title);
+        Assert.Equal(updateDto.DueOn, updated.DueOn);
+        Assert.Equal(user1ID, updated.OwnerId);
+
+        var createdResult = Assert.IsType<NoContentResult>(updateObligation);
+
+    }
+
+
 }
