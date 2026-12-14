@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
-import ViewSingleObligation from '../components/ViewSingleObligation.js'
-import type { Obligation, ObligationAttachment, RecurringObligation } from '../types/obligation.js'
+import { useNavigate, useParams } from 'react-router'
+import { deleteAttachment, deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
+import ViewSingleRecurringObligation from '../components/ViewSingleRecurringObligation.js'
+import type { RecurringObligation } from '../types/obligation.js'
 
 
 function ViewRecurringObligation() {
@@ -12,14 +12,13 @@ function ViewRecurringObligation() {
 
     async function load() {
         const response = await getRecurringObligation(id)
-        response?.attachments.forEach((att) => console.log(att))
         if (!response) {
             throw new Error("No obligations returned");
         }
         setObligation(response)
     }
 
-    async function handleDelete() {
+    async function handleDeleteRecurring() {
         if (id != undefined) {
             await deleteRecurringObligation(id)
             navigate("/")
@@ -29,42 +28,27 @@ function ViewRecurringObligation() {
 
     }
 
+    async function handleDeleteAttachment(id: string) {
+        if (id != undefined) {
+            await deleteAttachment(id)
+            load();
+        } else {
+            //ERROR add in later
+        }
+    }
+
     useEffect(() => {
         load()
     }, []);
 
     return (
         <main>
-            <h1>Recurring Obligation</h1>
-            <ul>
-                {obligation?.title}
-                {obligation?.isActive ? "Active" : "Inactive"}
-                {obligation?.recurrenceFrequency}
-                {obligation?.attachments.map((attachment: ObligationAttachment) => (
-                    <div key={attachment.id}><li>{attachment.originalFileName}</li></div>
-                ))}
-
-                <Link
-                    to={`/recurringobligations/${id}/edit`}
-                    className="button"
-                >
-                    Edit recurring obligation
-                </Link>
-
-                <button
-                    onClick={handleDelete}
-                    className="button"
-                >
-                    Delete recurring obligation
-                </button>
-                <br />
-
-                {obligation?.obligations?.map((obligation: Obligation) => (
-                    <ul key={obligation.id} >
-                        <ViewSingleObligation obligation={obligation} />
-                    </ul>
-                ))}
-            </ul>
+            <h1>Obligation</h1>
+            <ViewSingleRecurringObligation
+                obligation={obligation}
+                onDeleteAttachment={(id) => handleDeleteAttachment(String(id))}
+                onDeleteObligation={() => handleDeleteRecurring()}
+            />
         </main>
     )
 }

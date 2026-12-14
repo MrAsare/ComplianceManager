@@ -8,6 +8,7 @@ function RecurringObligationList(obligationsProps: ObligationListProps) {
 
     return (
         <main>
+            <h1>Recurring Obligations</h1>
             {obligationsProps.recurringObligations.map((recurringObligation: RecurringObligation) => (
                 <div key={recurringObligation.id}>
                     <Link to={`/recurringobligations/${recurringObligation.id}`}>

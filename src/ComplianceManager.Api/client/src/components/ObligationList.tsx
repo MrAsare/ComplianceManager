@@ -2,13 +2,14 @@ import { Link } from 'react-router'
 import type { Obligation } from '../types/obligation.js'
 
 interface ObligationListProps {
-    obligations: Obligation[]
+    obligations: Obligation[] | undefined
 }
 function ObligationList(obligationsProps: ObligationListProps) {
 
     return (
         <main>
-            {obligationsProps.obligations.map((obligation: Obligation) => (
+            <h1>Obligations</h1>
+            {obligationsProps.obligations && obligationsProps.obligations.map((obligation: Obligation) => (
                 <div key={obligation.id}>
                     <Link to={`/obligations/${obligation.id}`}>
                         <h3>{obligation.id} - {obligation.title} - {obligation.dueOn} - {obligation.isComplete ? "Complete" : "Incomplete"} </h3>

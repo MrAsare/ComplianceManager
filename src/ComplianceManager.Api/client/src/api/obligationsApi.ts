@@ -3,6 +3,7 @@ import { apiRequest } from "./api";
 
 const api = "http://localhost:5143/api/Obligations";
 const apiRecurring = "http://localhost:5143/api/RecurringObligations";
+const apiAttachments = "http://localhost:5143/api/Attachments";
 
 export function getObligations(): Promise<Obligation[]> {
     return apiRequest(api) as Promise<Obligation[]>;
@@ -93,6 +94,12 @@ export function deleteObligation(id: string): Promise<Obligation | null> {
 
 export function deleteRecurringObligation(id: string): Promise<RecurringObligation | null> {
     return apiRequest<RecurringObligation>(`${apiRecurring}/${id}`, {
+        method: "DELETE",
+    }) as Promise<RecurringObligation>;
+}
+
+export function deleteAttachment(id: string): Promise<RecurringObligation | null> {
+    return apiRequest<RecurringObligation>(`${apiAttachments}/${id}`, {
         method: "DELETE",
     }) as Promise<RecurringObligation>;
 }

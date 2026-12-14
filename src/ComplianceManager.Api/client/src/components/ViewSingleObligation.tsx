@@ -1,27 +1,32 @@
 import { Link } from 'react-router'
-import type { Obligation, ObligationAttachment } from '../types/obligation.js'
+import type { Obligation } from '../types/obligation.js'
+import AttachmentsList from './AttachmentsList.js'
 
 interface ObligationListProps {
     obligation: Obligation | undefined
-}
-function ViewSingleObligation(obligationsProps: ObligationListProps) {
+    onDeleteAttachment: (id: number) => void
+    onDeleteObligation: (id: number) => void
 
-    if (obligationsProps.obligation === undefined) {
+}
+function ViewSingleObligation({ obligation, onDeleteAttachment, onDeleteObligation }: ObligationListProps) {
+
+    if (obligation === undefined) {
         return ("Error loading obligation")
     }
 
     return (
         <>
-            {obligationsProps?.obligation.title}
-            {obligationsProps.obligation?.attachments.map((attachment: ObligationAttachment) => (
-                <div key={attachment.id}><li>{attachment.originalFileName}</li></div>
-            ))}
+            {obligation.title}
+            <AttachmentsList attachments={obligation.attachments} onDelete={(id) => onDeleteAttachment(id)} />
             <Link
-                to={`/obligations/${obligationsProps.obligation.id}/edit`}
+                to={`/obligations/${obligation.id}/edit`}
                 className="button"
             >
                 Edit obligation
             </Link>
+            <button onClick={() => onDeleteObligation(obligation.id)}>
+                Delete
+            </button>
         </>
 
     )

@@ -53,7 +53,6 @@ function Dashboard() {
 
     return (
         <main>
-            <h1>Obligations</h1>
             <ObligationForm onSubmit={(obligation) => onSubmit(obligation)} /><br />
             <RecurringObligationForm onSubmit={(obligation) => onSubmitRecurring(obligation)} />
             <ul>

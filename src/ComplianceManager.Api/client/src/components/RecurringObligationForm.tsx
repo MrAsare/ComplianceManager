@@ -47,10 +47,12 @@ function RecurringObligationForm({ onSubmit, initialValues }: ObligationFormProp
             <input name="title" defaultValue={initialValues?.title ?? ""} placeholder="Title" required />
             <input name="dueOn" defaultValue={initialValues?.dueOn.split("T")[0] ?? ""} type="date" required />
             <input name="attachments" type="file" multiple />
-            <label>
-                <input name="isActive" type="checkbox" value="true" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-                IsActive
-            </label>
+            {initialValues &&
+                <label>
+                    <input name="isActive" type="checkbox" value="true" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+                    IsActive
+                </label>
+            }
             <label htmlFor="recurrenceFrequency">Recurrence frequency</label>
             <select
                 name="recurrenceFrequency"
