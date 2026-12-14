@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
 import { createObligation, createRecurringObligation, getObligations, getRecurringObligations } from '../api/obligationsApi.js'
 import ObligationForm from '../components/ObligationForm.js'
 import ObligationList from '../components/ObligationList.js'
@@ -12,7 +11,6 @@ import { Obligation, ObligationSubmission, RecurringObligation, RecurringObligat
 function Dashboard() {
     const [obligations, setObligations] = useState<Obligation[]>([])
     const [recurringObligations, setRecurringObligations] = useState<RecurringObligation[]>([])
-    const { id } = useParams();
 
     async function load() {
         const response = await getObligations()
@@ -59,7 +57,8 @@ function Dashboard() {
                 <ObligationList obligations={obligations} />
                 <RecurringObligationList recurringObligations={recurringObligations} />
             </ul>
-        </main>
+
+        </main >
     )
 }
 export default Dashboard

@@ -17,11 +17,10 @@ function ViewSingleRecurringObligation({ obligation, onDeleteAttachment, onDelet
 
     return (
         <main>
-            <h1>Recurring Obligation</h1>
             <ul>
-                {obligation?.title}
-                {obligation?.isActive ? "Active" : "Inactive"}
-                {obligation?.recurrenceFrequency}
+                <h2>{obligation?.title}</h2>
+                <p>{obligation?.isActive ? "Active" : "Inactive"}</p>
+                <p>{"Frequency: " + obligation?.recurrenceFrequency}</p>
                 <AttachmentsList attachments={obligation.attachments} onDelete={(id) => onDeleteAttachment(id)} />
 
                 <Link

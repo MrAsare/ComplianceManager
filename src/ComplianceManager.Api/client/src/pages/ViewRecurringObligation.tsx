@@ -43,7 +43,6 @@ function ViewRecurringObligation() {
 
     return (
         <main>
-            <h1>Obligation</h1>
             <ViewSingleRecurringObligation
                 obligation={obligation}
                 onDeleteAttachment={(id) => handleDeleteAttachment(String(id))}

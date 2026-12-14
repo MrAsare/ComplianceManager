@@ -8,11 +8,10 @@ function AttachmentsList({ attachments, onDelete }: AttachmentsListProps) {
 
     return (
         <main>
-            <h1>Attachments</h1>
+            <h3>Attachments</h3>
             {attachments && attachments.map((attachment: ObligationAttachment) => (
                 <div key={attachment.id}>
-                    <h1>{attachment.id}</h1>
-                    <h3>{attachment.originalFileName}</h3>
+                    <h4>{attachment.originalFileName}</h4>
                     <button onClick={() => onDelete(attachment.id)}>
                         Delete
                     </button>

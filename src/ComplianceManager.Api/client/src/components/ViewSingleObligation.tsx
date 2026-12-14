@@ -16,7 +16,7 @@ function ViewSingleObligation({ obligation, onDeleteAttachment, onDeleteObligati
 
     return (
         <>
-            {obligation.title}
+            <h2>{obligation.title}</h2>
             <AttachmentsList attachments={obligation.attachments} onDelete={(id) => onDeleteAttachment(id)} />
             <Link
                 to={`/obligations/${obligation.id}/edit`}

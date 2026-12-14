@@ -18,7 +18,7 @@ export interface RecurringObligation {
 
     title: string;
     isActive: boolean;
-    recurrenceFrequency: RecurrenceFrequency | null;
+    recurrenceFrequency: RecurrenceFrequency
     dueOn: string;
     attachments: ObligationAttachment[];
 }
@@ -69,11 +69,11 @@ export interface UpdateRecurringObligationDto {
 }
 
 export const recurrenceFrequencies = [
-    "daily",
-    "weekly",
-    "monthly",
-    "quarterly",
-    "annually"
+    "Daily",
+    "Weekly",
+    "Monthly",
+    "Quarterly",
+    "Annually"
 ] as const;
 
 export type RecurrenceFrequency = typeof recurrenceFrequencies[number];
