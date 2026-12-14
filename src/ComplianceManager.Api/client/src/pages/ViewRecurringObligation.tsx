@@ -45,7 +45,6 @@ function ViewRecurringObligation() {
         <main>
             <ViewSingleRecurringObligation
                 obligation={obligation}
-                onDeleteAttachment={(id) => handleDeleteAttachment(String(id))}
                 onDeleteObligation={() => handleDeleteRecurring()}
             />
         </main>

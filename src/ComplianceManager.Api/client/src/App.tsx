@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.js'
+import CreateObligation from './pages/CreateObligation.js'
 import Dashboard from './pages/Dashboard.js'
 import EditObligation from './pages/EditObligation.js'
 import ViewObligation from './pages/ViewObligation.js'
@@ -12,6 +13,7 @@ function App() {
             <Routes>
                 <Route element={<Layout />}>
                     <Route path="/" element={<Dashboard />} />
+                    <Route path="/obligations/create" element={<CreateObligation />} />
                     <Route path="/obligations/:id" element={<ViewObligation />} />
                     <Route path="/obligations/:id/edit" element={<EditObligation />} />
                     <Route path="/recurringobligations/:id/edit" element={<EditObligation />} />

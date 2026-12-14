@@ -1,5 +1,5 @@
 import { useMsal } from "@azure/msal-react";
-import { Link, Outlet } from "react-router";
+import { Link, Outlet, useNavigate } from "react-router";
 import { apiScope } from "../auth";
 
 function Layout() {
@@ -7,6 +7,7 @@ function Layout() {
     const { instance, accounts } = useMsal()
     const objectId = accounts[0]?.idTokenClaims?.oid
     const objectName = accounts[0]?.name
+    const navigate = useNavigate();
 
     return (
         <div>
@@ -21,6 +22,10 @@ function Layout() {
                         Sign in
                     </button>
                 )}
+
+                <button className="btn btn-xs btn-ghost" type="button" onClick={() => navigate("obligations/create")}>
+                    Create
+                </button>
             </nav>
             <main>
                 <Outlet />

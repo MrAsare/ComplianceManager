@@ -44,7 +44,6 @@ function ViewObligation() {
         <main>
             <ViewSingleObligation
                 obligation={obligation}
-                onDeleteAttachment={(id) => handleDeleteAttachment(String(id))}
                 onDeleteObligation={(id) => handleDeleteObligation(String(id))}
             />
         </main>

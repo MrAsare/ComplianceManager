@@ -8,6 +8,7 @@ function ObligationList(obligationsProps: ObligationListProps) {
 
     return (
         <ul className="list">
+            <h1>Obligations</h1>
             {obligationsProps.obligations && obligationsProps.obligations.map((obligation: Obligation) => (
                 <li className="list-row" key={obligation.id}>
                     <Link to={`/obligations/${obligation.id}`}>
