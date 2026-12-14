@@ -343,7 +343,6 @@ public class ObligationsControllerTests
         CreateObligationDto dto = new CreateObligationDto();
         dto.Title = user1Obligation.Title;
         dto.DueOn = user1Obligation.DueOn;
-        dto.IsComplete = user1Obligation.IsComplete;
 
         var files = new List<IFormFile>
         {
@@ -371,7 +370,6 @@ public class ObligationsControllerTests
         Assert.IsType<ObligationAttachment>(firstFile);
         Assert.Equal("a.pdf", firstFile.OriginalFileName);
         Assert.Equal(savedObligation.Id, firstFile.ObligationId);
-        Assert.Equal(user1Obligation.IsComplete, savedObligation.IsComplete);
 
     }
 
@@ -392,7 +390,6 @@ public class ObligationsControllerTests
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
         createDto.DueOn = user1Obligation.DueOn;
-        createDto.IsComplete = user1Obligation.IsComplete;
 
         UpdateObligationDto updateDto = new UpdateObligationDto();
         updateDto.Title = user2Obligation.Title;
