@@ -117,6 +117,28 @@ public class ObligationsControllerTests
         return controller;
     }
 
+    private AttachmentsController CreateAuthenticatedUserForAttachments(AppDbContext db, string userId, bool includeObjectId = true)
+    {
+        var controller = new AttachmentsController(db);
+
+        var user = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                includeObjectId ? new[] { new Claim("oid", userId) } : [],
+                "Test"
+            )
+        );
+
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = user
+            }
+        };
+
+        return controller;
+    }
+
     [Fact]
     public async Task GetAll_ReturnsOnlyCurrentUsersObligations()
     {
@@ -740,6 +762,38 @@ public class ObligationsControllerTests
         Assert.Equal(user1ID, updated.OwnerId);
 
         var createdResult = Assert.IsType<NoContentResult>(updateObligation);
+
+    }
+
+    [Fact]
+    public async Task Delete_DeletesAttachment()
+    {
+        var (connection, db) = await CreateDatabase();
+        await using var _ = connection;
+        await using var _db = db;
+
+        var user1Obligation = CreateUser1Obligation();
+
+        db.Obligations.Add(user1Obligation);
+
+        await db.SaveChangesAsync();
+
+        var attachment = new ObligationAttachment
+        {
+            ObligationId = user1Obligation.Id
+        };
+
+        db.ObligationAttachments.AddRange(attachment);
+
+        await db.SaveChangesAsync();
+
+        var controller = CreateAuthenticatedUserForAttachments(db, user1Obligation.OwnerId);
+
+        var result = await controller.Delete(attachment.Id);
+
+        Assert.IsType<NoContentResult>(result);
+
+        Assert.Empty(db.ObligationAttachments);
 
     }
 
