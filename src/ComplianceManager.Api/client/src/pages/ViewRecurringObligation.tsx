@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { deleteAttachment, deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
+import { deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
 import ViewSingleRecurringObligation from '../components/ViewSingleRecurringObligation.js'
 import type { RecurringObligation } from '../types/obligation.js'
 
@@ -28,25 +28,18 @@ function ViewRecurringObligation() {
 
     }
 
-    async function handleDeleteAttachment(id: string) {
-        if (id != undefined) {
-            await deleteAttachment(id)
-            load();
-        } else {
-            //ERROR add in later
-        }
-    }
-
     useEffect(() => {
         load()
     }, []);
 
     return (
         <main>
-            <ViewSingleRecurringObligation
-                obligation={obligation}
-                onDeleteObligation={() => handleDeleteRecurring()}
-            />
+            {obligation &&
+                <ViewSingleRecurringObligation
+                    obligation={obligation}
+                    onDeleteObligation={() => handleDeleteRecurring()}
+                />
+            }
         </main>
     )
 }

@@ -24,10 +24,7 @@ function Dashboard() {
 
     return (
         <main>
-            <ul>
-                <RecurringObligationList recurringObligations={recurringObligations} />
-            </ul>
-
+            <RecurringObligationList recurringObligations={recurringObligations} />
         </main >
     )
 }

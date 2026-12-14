@@ -29,6 +29,9 @@ function Layout() {
                 <button className="btn btn-lg  btn-ghost" type="button" onClick={() => navigate("obligations/")}>
                     Tasks
                 </button>
+                <button className="btn btn-lg  btn-ghost" type="button" onClick={() => navigate("recurringobligations/")}>
+                    Recurring Tasks
+                </button>
             </nav>
             <main>
                 <Outlet />

@@ -1,19 +1,21 @@
 import type { ObligationAttachment } from '../types/obligation.js';
 
 interface AttachmentsListProps {
-    attachments: ObligationAttachment[] | undefined
+    attachments: ObligationAttachment[]
 }
 function AttachmentsList({ attachments }: AttachmentsListProps) {
 
     return (
-        <main>
-            <h3>Attachments</h3>
+        <fieldset className='list flex rounded-box flex-col w-full max-w-4xl mx-auto'>
+            <legend className='fieldset-legend text-lg'>Attachments</legend>
             {attachments && attachments.map((attachment: ObligationAttachment) => (
-                <div key={attachment.id}>
-                    <h4>{attachment.originalFileName}</h4>
-                </div>
+                <li key={attachment.id} className='list-row'>
+                    <div className='text-xs' >
+                        {attachment.originalFileName}
+                    </div>
+                </li>
             ))}
-        </main>
+        </fieldset>
     )
 }
 export default AttachmentsList
