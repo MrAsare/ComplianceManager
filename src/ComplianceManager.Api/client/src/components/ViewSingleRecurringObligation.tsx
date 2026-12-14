@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import type { RecurringObligation } from '../types/obligation.js'
 import AttachmentsList from './AttachmentsList.js'
-import ObligationList from './ObligationList.js'
 
 interface ObligationListProps {
     obligation: RecurringObligation | undefined
@@ -37,7 +36,7 @@ function ViewSingleRecurringObligation({ obligation, onDeleteObligation }: Oblig
                 </button>
                 <br />
             </ul>
-            <ObligationList obligations={obligation.obligations} />
+            {/* <ObligationList obligations={obligation.obligations} /> */}
         </main>
     )
 }

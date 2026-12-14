@@ -38,13 +38,13 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
 
     return (
         <>
-            <form className="flex text-xl flex-col fieldset w-full max-w-4xl gap-3 mx-auto" onSubmit={handleSubmit}>
+            <form className="flex text-xl bg-base-200 m-4 p-4 rounded-box flex-col fieldset w-full max-w-4xl gap-3 mx-auto" onSubmit={handleSubmit}>
 
                 <h1 className="text-2xl font-bold">
                     {initialValues ? "Edit task" : "Create task"}
                 </h1>
 
-                <fieldset className="fieldset">
+                <fieldset className="fieldset ">
                     <legend className="text-base fieldset-legend">Title</legend>
                     <input className="input input-md w-full" name="title" id="title" defaultValue={initialValues?.title ?? ""} placeholder="Task Title" required />
                 </fieldset>

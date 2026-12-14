@@ -1,23 +1,33 @@
-import { Link } from 'react-router'
-import type { Obligation } from '../types/obligation.js'
+import { useNavigate } from 'react-router';
+import type { Obligation } from '../types/obligation.js';
 
 interface ObligationListProps {
-    obligations: Obligation[] | undefined
+    obligations: Obligation[]
 }
-function ObligationList(obligationsProps: ObligationListProps) {
+function ObligationList({ obligations }: ObligationListProps) {
+    const navigate = useNavigate();
 
     return (
-        <ul className="list">
-            <h1>Obligations</h1>
-            {obligationsProps.obligations && obligationsProps.obligations.map((obligation: Obligation) => (
-                <li className="list-row" key={obligation.id}>
-                    <Link to={`/obligations/${obligation.id}`}>
-                        <h3>{obligation.id} - {obligation.title} - {obligation.dueOn} - {obligation.isComplete ? "Complete" : "Incomplete"} </h3>
-                    </Link>
-                    <input type="checkbox" />
-                </li>
-            ))}
-        </ul>
+        <table className="table max-w-4xl bg-base-200 m-4 p-4 text-lg w-full mx-auto">
+            <thead>
+                <tr className='text-xl'>
+                    <th>Title</th>
+                    <th>Date Due</th>
+                </tr>
+            </thead>
+            <tbody>
+                {obligations && obligations.map((obligation: Obligation) => (
+                    <tr
+                        key={obligation.id}
+                        className="hover:bg-base-300 cursor-pointer"
+                        onClick={() => navigate(`/obligations/${obligation.id}`)}
+                    >
+                        <td>{obligation.title}</td>
+                        <td>{obligation.dueOn}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
     )
 }
 export default ObligationList

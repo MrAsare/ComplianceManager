@@ -12,19 +12,22 @@ function Layout() {
     return (
         <div>
             <nav className="navbar bg-base-100 shadow-sm">
-                <Link className="btn btn-xs btn-ghost" to="/">Home</Link>
+                <Link className="btn btn-lg  btn-ghost" to="/">Home</Link>
                 {objectId ? (
-                    <button className="btn btn-xs btn-ghost" type="button" onClick={() => instance.logoutRedirect()}>
+                    <button className="btn btn-lg btn-ghost" type="button" onClick={() => instance.logoutRedirect()}>
                         Sign out
                     </button>
                 ) : (
-                    <button className="btn btn-xs btn-ghost" type="button" onClick={() => instance.loginRedirect({ scopes: [apiScope] })}>
+                    <button className="btn btn-lg  btn-ghost" type="button" onClick={() => instance.loginRedirect({ scopes: [apiScope] })}>
                         Sign in
                     </button>
                 )}
 
-                <button className="btn btn-xs btn-ghost" type="button" onClick={() => navigate("obligations/create")}>
+                <button className="btn btn-lg  btn-ghost" type="button" onClick={() => navigate("obligations/create")}>
                     Create
+                </button>
+                <button className="btn btn-lg  btn-ghost" type="button" onClick={() => navigate("obligations/")}>
+                    Tasks
                 </button>
             </nav>
             <main>
