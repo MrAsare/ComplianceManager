@@ -1,13 +1,21 @@
-import { Obligation, ObligationSubmission } from "../types/obligation";
-
-
+import { useState } from "react";
+import { ObligationFormData, recurrenceFrequencies, RecurrenceFrequency } from "../types/obligation";
 
 interface ObligationFormProps {
-    onSubmit: (data: ObligationSubmission) => void;
-    initialValues?: Obligation;
+    onSubmit: (data: ObligationFormData) => void;
+    initialValues?: ObligationFormData;
 }
 
 function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
+
+
+    const wasObligationRecurring = (initialValues?.recurrenceFrequency != undefined) && initialValues.isRecurring
+
+    const [isCreateRecurring, setIsCreateRecurring] = useState(false);
+
+    const [isActive, setIsActive] = useState(
+        initialValues?.isActive
+    );
 
     function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -15,23 +23,92 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
         const form = event.currentTarget;
         const formData = new FormData(form);
 
-        var data: ObligationSubmission = {
+        var data = {
             title: formData.get("title") as string,
-            dueOn: formData.get("dueOn") as string,
+            recurrenceFrequency: formData.get("recurrenceFrequency") as RecurrenceFrequency,
             attachments: formData.getAll("attachments") as File[],
-            // isComplete: (form.elements.namedItem("isComplete") as HTMLInputElement).checked,
-        }
+            isRecurring: isCreateRecurring,
+            dueOn: formData.get("dueOn"),
+            isActive: isActive
+        } as ObligationFormData;
 
         onSubmit(data);
+
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <input name="title" defaultValue={initialValues?.title ?? ""} placeholder="Title" required />
-            <input name="dueOn" defaultValue={initialValues?.dueOn.split("T")[0] ?? ""} type="date" required />
-            <input name="attachments" type="file" multiple />
-            <button type="submit">{initialValues ? "Update" : "Create"}</button>
-        </form>
+        <>
+            <form className="flex text-xl flex-col fieldset w-full max-w-4xl gap-3 mx-auto" onSubmit={handleSubmit}>
+
+                <h1 className="text-2xl font-bold">
+                    {initialValues ? "Edit task" : "Create task"}
+                </h1>
+
+                <fieldset className="fieldset">
+                    <legend className="text-base fieldset-legend">Title</legend>
+                    <input className="input input-md w-full" name="title" id="title" defaultValue={initialValues?.title ?? ""} placeholder="Task Title" required />
+                </fieldset>
+
+                <fieldset className="fieldset">
+                    <legend className="text-base fieldset-legend">Due Date</legend>
+                    <input className="input input-md w-full" name="dueOn" id="dueOn" defaultValue={initialValues?.dueOn.split("T")[0] ?? ""} type="date" required />
+                </fieldset>
+
+                {!initialValues && (
+                    <label className="label cursor-pointer justify-start gap-3">
+                        <input
+                            type="checkbox"
+                            className="checkbox"
+                            onChange={e => setIsCreateRecurring(e.target.checked)}
+                        />
+                        <span className="label-text text-base">Repeat Task</span>
+                    </label>
+                )}
+
+                {(wasObligationRecurring || isCreateRecurring) && (
+                    <fieldset className="fieldset">
+                        <legend className="fieldset-legend text-base">
+                            Recurrence frequency
+                        </legend>
+
+                        <select
+                            name="recurrenceFrequency"
+                            className="select select-bordered w-full"
+                            defaultValue={initialValues?.recurrenceFrequency ?? "Daily"}
+                            required
+                        >
+                            {recurrenceFrequencies.map(frequency => (
+                                <option key={frequency} value={frequency}>
+                                    {frequency}
+                                </option>
+                            ))}
+                        </select>
+                    </fieldset>
+                )}
+
+                {wasObligationRecurring &&
+                    <label className="label cursor-pointer justify-start gap-3">
+                        <input
+                            type="checkbox"
+                            className="checkbox"
+                            value="true"
+                            checked={isActive}
+                            onChange={e => setIsActive(e.target.checked)}
+                        />
+                        <span className="label-text text-base">Active?</span>
+                    </label>
+                }
+
+                <fieldset>
+                    <legend className="text-base fieldset-legend">Attachments</legend>
+                    <input className="input input-md" name="attachments" type="file" multiple />
+                </fieldset>
+                {initialValues?.attachments.map(att => (
+                    <p>{att.name}</p>
+                ))}
+                <button className="btn btn-md" type="submit">{initialValues ? "Update" : "Create"}</button>
+            </form>
+        </>
     )
 
 }

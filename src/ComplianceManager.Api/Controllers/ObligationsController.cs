@@ -58,7 +58,6 @@ public class ObligationsController : ControllerBase
             Title = obligationDTO.Title,
             DueOn = obligationDTO.DueOn,
             OwnerId = ownerId,
-            IsComplete = obligationDTO.IsComplete,
         };
 
 

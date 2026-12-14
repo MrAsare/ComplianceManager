@@ -7,17 +7,16 @@ interface ObligationListProps {
 function ObligationList(obligationsProps: ObligationListProps) {
 
     return (
-        <main>
-            <h1>Obligations</h1>
+        <ul className="list">
             {obligationsProps.obligations && obligationsProps.obligations.map((obligation: Obligation) => (
-                <div key={obligation.id}>
+                <li className="list-row" key={obligation.id}>
                     <Link to={`/obligations/${obligation.id}`}>
                         <h3>{obligation.id} - {obligation.title} - {obligation.dueOn} - {obligation.isComplete ? "Complete" : "Incomplete"} </h3>
                     </Link>
                     <input type="checkbox" />
-                </div>
+                </li>
             ))}
-        </main>
+        </ul>
     )
 }
 export default ObligationList

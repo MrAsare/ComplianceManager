@@ -4,11 +4,10 @@ import AttachmentsList from './AttachmentsList.js'
 
 interface ObligationListProps {
     obligation: Obligation | undefined
-    onDeleteAttachment: (id: number) => void
     onDeleteObligation: (id: number) => void
 
 }
-function ViewSingleObligation({ obligation, onDeleteAttachment, onDeleteObligation }: ObligationListProps) {
+function ViewSingleObligation({ obligation, onDeleteObligation }: ObligationListProps) {
 
     if (obligation === undefined) {
         return ("Error loading obligation")
@@ -17,7 +16,7 @@ function ViewSingleObligation({ obligation, onDeleteAttachment, onDeleteObligati
     return (
         <>
             <h2>{obligation.title}</h2>
-            <AttachmentsList attachments={obligation.attachments} onDelete={(id) => onDeleteAttachment(id)} />
+            <AttachmentsList attachments={obligation.attachments} />
             <Link
                 to={`/obligations/${obligation.id}/edit`}
                 className="button"

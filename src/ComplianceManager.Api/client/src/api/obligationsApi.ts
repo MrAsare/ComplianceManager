@@ -66,7 +66,7 @@ export function updateObligation(obligation: UpdateObligationDto, id: string): P
         formData.append("attachments", file);
     });
 
-    return apiRequest<Obligation>(`${apiRecurring}/${id}`, {
+    return apiRequest<Obligation>(`${api}/${id}`, {
         method: "PUT",
         body: formData
     }) as Promise<Obligation>;

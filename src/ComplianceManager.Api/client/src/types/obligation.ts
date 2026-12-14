@@ -2,9 +2,9 @@ export interface Obligation {
     id: number;
     ownerId: string;
     attachments: ObligationAttachment[];
-
     title: string;
     dueOn: string;
+
     isComplete: boolean;
     completedAt: string;
     RecurringObligationId: number | null;
@@ -14,13 +14,13 @@ export interface Obligation {
 export interface RecurringObligation {
     id: number;
     ownerId: string;
-    obligations?: Obligation[];
-
+    attachments: ObligationAttachment[];
     title: string;
+    dueOn: string;
+
     isActive: boolean;
     recurrenceFrequency: RecurrenceFrequency
-    dueOn: string;
-    attachments: ObligationAttachment[];
+    obligations?: Obligation[];
 }
 
 export interface ObligationAttachment {
@@ -29,9 +29,21 @@ export interface ObligationAttachment {
     originalFileName: string;
 }
 
-export interface CreateObligationDto extends ObligationFormData { }
+export interface CreateObligationDto {
+    title: string;
+    dueOn: string;
+    attachments: File[];
+}
 
-export interface UpdateObligationDto extends ObligationFormData { }
+export interface UpdateObligationDto {
+    title: string;
+    dueOn: string;
+    attachments: File[];
+    isComplete?: boolean;
+    completedAt?: string;
+}
+
+
 
 export interface UpdateObligtationCompleteDto {
     isComplete: boolean
@@ -41,16 +53,21 @@ export interface ObligationFormData {
     title: string;
     dueOn: string;
     attachments: File[];
+
+    isRecurring?: boolean;
     isComplete?: boolean;
+    completedAt?: string;
+    isActive?: boolean
+    recurrenceFrequency?: RecurrenceFrequency;
 }
 
-export type ObligationSubmission =
-    | CreateObligationDto
-    | UpdateObligationDto
+// export type ObligationSubmission =
+//     | CreateObligationDto
+//     | UpdateObligationDto
 
-export type RecurringObligationSubmission =
-    | CreateRecurringObligationDto
-    | UpdateRecurringObligationDto
+// export type RecurringObligationSubmission =
+//     | CreateRecurringObligationDto
+//     | UpdateRecurringObligationDto
 
 export interface CreateRecurringObligationDto {
     title: string;
@@ -65,7 +82,7 @@ export interface UpdateRecurringObligationDto {
     recurrenceFrequency: RecurrenceFrequency;
     attachments: File[];
 
-    isActive: boolean;
+    isActive?: boolean;
 }
 
 export const recurrenceFrequencies = [

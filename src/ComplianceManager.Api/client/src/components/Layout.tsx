@@ -10,17 +10,14 @@ function Layout() {
 
     return (
         <div>
-            <nav>
-                <Link to="/">Home</Link>
+            <nav className="navbar bg-base-100 shadow-sm">
+                <Link className="btn btn-xs btn-ghost" to="/">Home</Link>
                 {objectId ? (
-                    <div>
-                        <p>Signed in as {objectName}</p>
-                        <button type="button" onClick={() => instance.logoutRedirect()}>
-                            Sign out
-                        </button>
-                    </div>
+                    <button className="btn btn-xs btn-ghost" type="button" onClick={() => instance.logoutRedirect()}>
+                        Sign out
+                    </button>
                 ) : (
-                    <button type="button" onClick={() => instance.loginRedirect({ scopes: [apiScope] })}>
+                    <button className="btn btn-xs btn-ghost" type="button" onClick={() => instance.loginRedirect({ scopes: [apiScope] })}>
                         Sign in
                     </button>
                 )}

@@ -5,11 +5,10 @@ import ObligationList from './ObligationList.js'
 
 interface ObligationListProps {
     obligation: RecurringObligation | undefined
-    onDeleteAttachment: (id: number) => void
     onDeleteObligation: () => void
 }
 
-function ViewSingleRecurringObligation({ obligation, onDeleteAttachment, onDeleteObligation }: ObligationListProps) {
+function ViewSingleRecurringObligation({ obligation, onDeleteObligation }: ObligationListProps) {
 
     if (obligation === undefined) {
         return ("Error loading obligation")
@@ -21,7 +20,7 @@ function ViewSingleRecurringObligation({ obligation, onDeleteAttachment, onDelet
                 <h2>{obligation?.title}</h2>
                 <p>{obligation?.isActive ? "Active" : "Inactive"}</p>
                 <p>{"Frequency: " + obligation?.recurrenceFrequency}</p>
-                <AttachmentsList attachments={obligation.attachments} onDelete={(id) => onDeleteAttachment(id)} />
+                <AttachmentsList attachments={obligation.attachments} />
 
                 <Link
                     to={`/recurringobligations/${obligation.id}/edit`}
