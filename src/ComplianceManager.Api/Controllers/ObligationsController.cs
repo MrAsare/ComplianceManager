@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
+using System;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -17,7 +18,8 @@ public class ObligationsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll(
         [FromQuery] bool? isComplete,
-        [FromQuery] DateTime? dueBefore
+        [FromQuery] DateOnly? dueBefore,
+        [FromQuery] DateOnly? dueAfter
         )
     {
         var ownerId = User.GetObjectId();
@@ -29,6 +31,16 @@ public class ObligationsController : ControllerBase
         if (isComplete.HasValue)
         {
             query = query.Where(o => o.IsComplete == isComplete.Value);
+        }
+
+        if (dueBefore.HasValue)
+        {
+            query = query.Where(o => o.DueOn <= dueBefore);
+        }
+
+        if (dueAfter.HasValue)
+        {
+            query = query.Where(o => o.DueOn >= dueAfter);
         }
 
 
