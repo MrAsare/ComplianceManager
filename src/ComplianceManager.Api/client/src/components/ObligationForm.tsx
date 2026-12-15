@@ -35,9 +35,11 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
 
         const result = obligationFormSchema.safeParse(data);
 
+
         if (!result.success) {
-            const errors = z.flattenError(result.error);
-            console.log(errors.fieldErrors.title);
+            const errors = z.treeifyError(result.error);
+            console.log(errors.properties?.recurrenceFrequency?.errors)
+
             return;
         }
 

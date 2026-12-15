@@ -16,7 +16,8 @@ export const obligationFormSchema = z.object({
 
     isActive: z.boolean().optional(),
 
-    recurrenceFrequency: z.enum(recurrenceFrequencies).optional(),
+    recurrenceFrequency: z.enum(recurrenceFrequencies).optional().nullable(),
+
 }).superRefine((data, ctx) => {
 
     if (data.isRecurring && !data.recurrenceFrequency) {
