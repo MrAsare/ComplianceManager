@@ -56,18 +56,10 @@ export interface ObligationFormData {
 
     isRecurring?: boolean;
     isComplete?: boolean;
-    completedAt?: string;
     isActive?: boolean
     recurrenceFrequency?: RecurrenceFrequency;
 }
 
-// export type ObligationSubmission =
-//     | CreateObligationDto
-//     | UpdateObligationDto
-
-// export type RecurringObligationSubmission =
-//     | CreateRecurringObligationDto
-//     | UpdateRecurringObligationDto
 
 export interface CreateRecurringObligationDto {
     title: string;

@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { z } from "zod";
 import { ObligationFormData, recurrenceFrequencies, RecurrenceFrequency } from "../types/obligation";
-
+import { obligationFormSchema } from "../validation/obligationFormSchema";
 interface ObligationFormProps {
     onSubmit: (data: ObligationFormData) => void;
     initialValues?: ObligationFormData;
@@ -31,6 +32,14 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
             dueOn: formData.get("dueOn"),
             isActive: isActive
         } as ObligationFormData;
+
+        const result = obligationFormSchema.safeParse(data);
+
+        if (!result.success) {
+            const errors = z.flattenError(result.error);
+            console.log(errors.fieldErrors.title);
+            return;
+        }
 
         onSubmit(data);
 
