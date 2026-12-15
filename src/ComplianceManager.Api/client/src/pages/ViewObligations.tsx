@@ -6,9 +6,10 @@ import type { Obligation } from '../types/obligation.js';
 
 function ViewObligations() {
     const [obligations, setObligations] = useState<Obligation[]>([])
+    const searchParams = new URLSearchParams(window.location.search);
 
     async function load() {
-        const response = await getObligations()
+        const response = await getObligations(searchParams.toString())
         if (!response) {
             throw new Error("No obligations returned");
         }

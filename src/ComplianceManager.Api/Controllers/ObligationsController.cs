@@ -15,14 +15,26 @@ public class ObligationsController : ControllerBase
     public ObligationsController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll(
+        [FromQuery] bool? isComplete,
+        [FromQuery] DateTime? dueBefore
+        )
     {
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligations = await _db.Obligations
-            .Where(obligation => obligation.OwnerId == ownerId)
+        var query = _db.Obligations
+            .Where(obligation => obligation.OwnerId == ownerId);
+
+        if (isComplete.HasValue)
+        {
+            query = query.Where(o => o.IsComplete == isComplete.Value);
+        }
+
+
+        var obligations = await query
             .Include(obligation => obligation.Attachments)
+            .OrderBy(o => o.DueOn)
             .ToListAsync();
 
         return Ok(obligations);

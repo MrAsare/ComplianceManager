@@ -6,7 +6,7 @@ public class RecurringObligation
     public string OwnerId { get; set; } = "";
     public int Id { get; set; }
     public string Title { get; set; } = "";
-    public DateTime DueOn { get; set; }
+    public DateOnly DueOn { get; set; }
     public RecurrenceFrequency RecurrenceFrequency { get; set; }
 
     public bool IsActive { get; set; }

@@ -28,6 +28,13 @@ public class AppDbContext : DbContext
             .WithOne()
             .HasForeignKey(o => o.RecurringObligationId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<RecurringObligation>()
+            .HasMany(r => r.Attachments)
+            .WithOne()
+            .HasForeignKey(a => a.RecurringObligationId)
+            .OnDelete(DeleteBehavior.NoAction);
+
     }
 
 }

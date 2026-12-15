@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213112252_ConfigureRecurringCascadeDelete";
+    public override string LastMigrationId => "20261215185239_ConfigureRecurringObligationAttachmentDelete";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -35,20 +35,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<DateTime>("DueOn")
-                    .HasColumnType("datetime2");
+                b.Property<DateOnly>("DueOn")
+                    .HasColumnType("date");
 
                 b.Property<bool>("IsComplete")
                     .HasColumnType("bit");
 
-                b.Property<bool>("IsRecurring")
-                    .HasColumnType("bit");
-
                 b.Property<string>("OwnerId")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<string>("RecurrenceFrequency")
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<int?>("RecurringObligationId")
@@ -87,6 +81,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ObligationId");
 
+                b.HasIndex("RecurringObligationId");
+
                 b.ToTable("ObligationAttachments");
             });
 
@@ -98,8 +94,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<DateTime>("DueOn")
-                    .HasColumnType("datetime2");
+                b.Property<DateOnly>("DueOn")
+                    .HasColumnType("date");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
 
                 b.Property<string>("OwnerId")
                     .IsRequired()
@@ -111,9 +110,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
-
-                b.Property<bool>("isActive")
-                    .HasColumnType("bit");
 
                 b.HasKey("Id");
 
@@ -134,6 +130,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .WithMany("Attachments")
                     .HasForeignKey("ObligationId")
                     .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("ComplianceManager.Api.Models.RecurringObligation", null)
+                    .WithMany("Attachments")
+                    .HasForeignKey("RecurringObligationId")
+                    .OnDelete(DeleteBehavior.NoAction);
             });
 
         modelBuilder.Entity("ComplianceManager.Api.Models.Obligation", b =>
@@ -143,6 +144,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("ComplianceManager.Api.Models.RecurringObligation", b =>
             {
+                b.Navigation("Attachments");
+
                 b.Navigation("Obligations");
             });
 #pragma warning restore 612, 618

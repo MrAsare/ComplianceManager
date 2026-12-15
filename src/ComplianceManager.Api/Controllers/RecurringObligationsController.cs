@@ -145,6 +145,12 @@ public class RecurringObligationsController : ControllerBase
         {
             return NotFound();
         }
+        var attachments = await _db.ObligationAttachments
+            .Where(a => a.RecurringObligationId == id)
+            .ToListAsync();
+
+        _db.ObligationAttachments.RemoveRange(attachments);
+        await _db.SaveChangesAsync();
 
         _db.RecurringObligations.Remove(obligation);
 
