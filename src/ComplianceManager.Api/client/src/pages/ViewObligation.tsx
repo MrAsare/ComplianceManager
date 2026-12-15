@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { deleteAttachment, deleteObligation, getObligation } from '../api/obligationsApi.js'
+import { deleteObligation, getObligation, markCompletion } from '../api/obligationsApi.js'
 import ViewSingleObligation from '../components/ViewSingleObligation.js'
 import type { Obligation } from '../types/obligation.js'
 
@@ -18,20 +18,23 @@ function ViewObligation() {
         setObligation(response)
     }
 
-    async function handleDeleteAttachment(id: string) {
-        if (id != undefined) {
-            await deleteAttachment(id)
-            await load();
-        } else {
-            //ERROR add in later
-        }
-    }
-
     async function handleDeleteObligation(id: string) {
         if (id != undefined) {
             await deleteObligation(id)
             navigate("/")
         } else {
+            //ERROR add in later
+        }
+    }
+
+    async function handleMarkComplete(id: string, isComplete: boolean) {
+        if (id != undefined) {
+            console.log("handle complete")
+
+            await markCompletion(id, isComplete)
+            await load()
+        } else {
+            console.log("handle error")
             //ERROR add in later
         }
     }
@@ -42,10 +45,12 @@ function ViewObligation() {
 
     return (
         <main>
-            <ViewSingleObligation
-                obligation={obligation}
-                onDeleteObligation={(id) => handleDeleteObligation(String(id))}
-            />
+            {obligation &&
+                <ViewSingleObligation
+                    obligation={obligation}
+                    onDeleteObligation={(id) => handleDeleteObligation(String(id))}
+                    onMarkComplete={(id: number, isComplete: boolean) => handleMarkComplete(String(id), isComplete)}
+                />}
         </main>
     )
 }

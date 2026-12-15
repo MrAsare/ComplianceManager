@@ -1,4 +1,4 @@
-import type { CreateObligationDto, CreateRecurringObligationDto, Obligation, RecurringObligation, UpdateObligationDto, UpdateObligtationCompleteDto, UpdateRecurringObligationDto } from "../types/obligation";
+import type { CreateObligationDto, CreateRecurringObligationDto, Obligation, RecurringObligation, UpdateObligationDto, UpdateRecurringObligationDto } from "../types/obligation";
 import { apiRequest } from "./api";
 
 const api = "http://localhost:5143/api/Obligations";
@@ -104,13 +104,14 @@ export function deleteAttachment(id: string): Promise<RecurringObligation | null
     }) as Promise<RecurringObligation>;
 }
 
-export function markObligationComplete(id: string, updateDto: UpdateObligtationCompleteDto): Promise<Obligation | null> {
+export function markCompletion(id: string, isComplete: boolean): Promise<Obligation | null> {
+    console.log("Sending api request to mark as ", isComplete ? "Complete" : "Incomplete")
     return apiRequest<Obligation>(`${api}/${id}/completion`, {
         method: "PATCH",
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify(updateDto)
+        body: JSON.stringify({ isComplete: isComplete })
     }) as Promise<Obligation>;
 }
 

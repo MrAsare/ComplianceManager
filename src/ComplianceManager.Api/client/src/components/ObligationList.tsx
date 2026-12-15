@@ -12,7 +12,8 @@ function ObligationList({ obligations }: ObligationListProps) {
             <thead>
                 <tr className='text-xl'>
                     <th>Title</th>
-                    <th>Date Due</th>
+                    <th>Due</th>
+                    <th>Status</th>
                 </tr>
             </thead>
             <tbody>
@@ -24,10 +25,11 @@ function ObligationList({ obligations }: ObligationListProps) {
                     >
                         <td>{obligation.title}</td>
                         <td>{obligation.dueOn}</td>
+                        <td><span className={`badge ${obligation.isComplete ? "badge-success" : "badge-error"}`}>{obligation.isComplete ? "Complete" : "Incomplete"}</span></td>
                     </tr>
                 ))}
             </tbody>
-        </table>
+        </table >
     )
 }
 export default ObligationList

@@ -34,7 +34,6 @@ function EditObligation() {
                 title: obligation_cast.title,
                 dueOn: obligation_cast.dueOn,
                 attachments: [],
-                completedAt: obligation_cast.completedAt,
                 isComplete: obligation_cast.isComplete
             };
         }
