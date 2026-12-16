@@ -15,13 +15,37 @@ public class RecurringObligationsController : ControllerBase
     public RecurringObligationsController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll(
+        [FromQuery] ObligationFilterDTO searchParams
+    )
     {
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligations = await _db.RecurringObligations
-            .Where(obligation => obligation.OwnerId == ownerId)
+        var query = _db.RecurringObligations
+            .Where(obligation => obligation.OwnerId == ownerId);
+
+        if (searchParams.Search is not null)
+        {
+            query = query.Where(o => o.Title.Contains(searchParams.Search));
+        }
+
+        // if (searchParams.isComplete.HasValue)
+        // {
+        //     query = query.Where(o => o.IsComplete == searchParams.isComplete);
+        // }
+
+        // if (searchParams.dueFrom.HasValue && searchParams.dueTo.HasValue)
+        // {
+        //     query = query.Where(o => searchParams.dueFrom <= o.DueOn && o.DueOn <= searchParams.dueTo);
+        // }
+
+        if (searchParams.hasAttachments.HasValue)
+        {
+            query = query.Where(o => o.Attachments.Count() > 0);
+        }
+
+        var obligations = await query
             .Include(obligation => obligation.Obligations)
             .Include(obligation => obligation.Attachments)
             .ToListAsync();

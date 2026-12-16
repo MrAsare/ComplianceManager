@@ -6,12 +6,11 @@ const apiRecurring = "http://localhost:5143/api/RecurringObligations";
 const apiAttachments = "http://localhost:5143/api/Attachments";
 
 export function getObligations(urlSearchParams: string): Promise<Obligation[]> {
-    console.log(`${api}${urlSearchParams ? `?${urlSearchParams}` : ''}`)
     return apiRequest(`${api}${urlSearchParams ? `?${urlSearchParams}` : ''}`) as Promise<Obligation[]>;
 }
 
-export function getRecurringObligations(): Promise<RecurringObligation[]> {
-    return apiRequest(apiRecurring) as Promise<RecurringObligation[]>;
+export function getRecurringObligations(urlSearchParams: string): Promise<RecurringObligation[]> {
+    return apiRequest(`${apiRecurring}${urlSearchParams ? `?${urlSearchParams}` : ''}`) as Promise<RecurringObligation[]>;
 }
 
 export function getRecurringObligation(id?: string): Promise<RecurringObligation | null> {

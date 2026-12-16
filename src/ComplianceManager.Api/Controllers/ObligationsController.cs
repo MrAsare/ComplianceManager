@@ -27,17 +27,6 @@ public class ObligationsController : ControllerBase
         var query = _db.Obligations
             .Where(obligation => obligation.OwnerId == ownerId);
 
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine(searchParams.Search);
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine("///////////////////////////////////");
-        Console.WriteLine("///////////////////////////////////");
-
         if (searchParams.Search is not null)
         {
             query = query.Where(o => o.Title.Contains(searchParams.Search));
