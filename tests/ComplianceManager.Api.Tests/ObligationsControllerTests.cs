@@ -28,14 +28,14 @@ public class ObligationsControllerTests
     private static Obligation CreateUser1Obligation() => new()
     {
         Title = "User 1 obligation",
-        DueOn = DateTime.Today,
+        DueOn = DateOnly.FromDateTime(DateTime.Today),
         OwnerId = user1ID,
         IsComplete = true,
     };
     private static Obligation CreateUser2Obligation() => new()
     {
         Title = "User 2 obligation",
-        DueOn = DateTime.Today,
+        DueOn = DateOnly.FromDateTime(DateTime.Today),
         OwnerId = user2ID,
         IsComplete = true,
     };
@@ -43,7 +43,7 @@ public class ObligationsControllerTests
     private static RecurringObligation CreateUser1RecurringObligation() => new()
     {
         Title = "User 1 obligation recurring",
-        DueOn = DateTime.Today,
+        DueOn = DateOnly.FromDateTime(DateTime.Today),
         OwnerId = user1ID,
         RecurrenceFrequency = Enums.RecurrenceFrequency.Monthly,
         IsActive = false
@@ -51,7 +51,7 @@ public class ObligationsControllerTests
     private static RecurringObligation CreateUser2RecurringObligation() => new()
     {
         Title = "User 2 obligation recurring",
-        DueOn = DateTime.Today,
+        DueOn = DateOnly.FromDateTime(DateTime.Today),
         OwnerId = user2ID,
         RecurrenceFrequency = Enums.RecurrenceFrequency.Quarterly,
         IsActive = true
@@ -156,7 +156,7 @@ public class ObligationsControllerTests
 
         var controller = CreateAuthenticatedUserForObligations(db, user1Obligation.OwnerId);
 
-        var result = await controller.GetAll();
+        var result = await controller.GetAll(new ObligationFilterDTO());
 
         var okResult = Assert.IsType<OkObjectResult>(result);
 
@@ -250,7 +250,7 @@ public class ObligationsControllerTests
 
         var controller = CreateAuthenticatedUserForObligations(db, user1ID);
 
-        var result = await controller.GetAll();
+        var result = await controller.GetAll(new ObligationFilterDTO());
 
         var okResult = Assert.IsType<OkObjectResult>(result);
 
@@ -274,7 +274,7 @@ public class ObligationsControllerTests
 
         var controller = CreateAuthenticatedUserForObligations(db, user1ID, false);
 
-        var result = await controller.GetAll();
+        var result = await controller.GetAll(new ObligationFilterDTO());
 
         var unauthorizedResult = Assert.IsType<UnauthorizedResult>(result);
 
@@ -460,7 +460,7 @@ public class ObligationsControllerTests
 
         UpdateObligationDto updateDto = new UpdateObligationDto();
         updateDto.Title = "new title";
-        updateDto.DueOn = DateTime.Today.AddDays(10);
+        updateDto.DueOn = DateOnly.FromDateTime(DateTime.Today.AddDays(10));
 
         var files = new List<IFormFile>
         {
@@ -522,7 +522,7 @@ public class ObligationsControllerTests
 
         UpdateObligationDto updateDto = new UpdateObligationDto();
         updateDto.Title = "new title";
-        updateDto.DueOn = DateTime.Today.AddDays(10);
+        updateDto.DueOn = DateOnly.FromDateTime(DateTime.Today.AddDays(10));
 
         var files = new List<IFormFile>
         {
