@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { getRecurringObligations } from '../api/obligationsApi.js'
-import RecurringObligationList from '../components/RecurringObligationList.js'
 import { RecurringObligation } from '../types/obligation.js'
 
 
@@ -24,7 +23,6 @@ function Dashboard() {
 
     return (
         <main>
-            <RecurringObligationList recurringObligations={recurringObligations} />
         </main >
     )
 }

@@ -17,10 +17,9 @@ public class ObligationsController : ControllerBase
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
-        [FromQuery] bool? isComplete,
-        [FromQuery] DateOnly? dueBefore,
-        [FromQuery] DateOnly? dueAfter
+        [FromQuery] ObligationFilterDTO searchParams
         )
+
     {
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
@@ -28,21 +27,36 @@ public class ObligationsController : ControllerBase
         var query = _db.Obligations
             .Where(obligation => obligation.OwnerId == ownerId);
 
-        if (isComplete.HasValue)
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine(searchParams.Search);
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine("///////////////////////////////////");
+        Console.WriteLine("///////////////////////////////////");
+
+        if (searchParams.Search is not null)
         {
-            query = query.Where(o => o.IsComplete == isComplete.Value);
+            query = query.Where(o => o.Title.Contains(searchParams.Search));
         }
 
-        if (dueBefore.HasValue)
+        if (searchParams.isComplete.HasValue)
         {
-            query = query.Where(o => o.DueOn <= dueBefore);
+            query = query.Where(o => o.IsComplete == searchParams.isComplete);
         }
 
-        if (dueAfter.HasValue)
+        if (searchParams.dueFrom.HasValue && searchParams.dueTo.HasValue)
         {
-            query = query.Where(o => o.DueOn >= dueAfter);
+            query = query.Where(o => searchParams.dueFrom <= o.DueOn && o.DueOn <= searchParams.dueTo);
         }
 
+        if (searchParams.hasAttachments.HasValue)
+        {
+            query = query.Where(o => o.Attachments.Count() > 0);
+        }
 
         var obligations = await query
             .Include(obligation => obligation.Attachments)

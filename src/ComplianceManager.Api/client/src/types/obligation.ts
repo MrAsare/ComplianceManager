@@ -35,6 +35,14 @@ export interface CreateObligationDto {
     attachments: File[];
 }
 
+export interface ObligationFilterDTO {
+    search?: string;
+    dueFrom?: string;
+    dueTo?: string;
+    isComplete?: boolean;
+    hasAttachments?: boolean;
+}
+
 export interface UpdateObligationDto {
     title: string;
     dueOn: string;
