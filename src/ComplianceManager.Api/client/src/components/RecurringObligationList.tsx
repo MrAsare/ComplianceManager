@@ -95,6 +95,8 @@ function RecurringObligationList({ recurringObligations, onUpdateFilters }: Obli
                         const params = new URLSearchParams();
                         setSearchParam("")
                         setActiveValue("")
+                        setHasAttachments("")
+                        setFrequencyValue("")
                         setTempFilterParams(params)
                         onUpdateFilters(params)
                     }

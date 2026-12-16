@@ -74,6 +74,7 @@ function ObligationList({ obligations, onUpdateFilters }: ObligationListProps) {
                         const params = new URLSearchParams();
                         setSearchParam("")
                         setCompletionValue("")
+                        setHasAttachments("")
                         setTempFilterParams(params)
                         onUpdateFilters(params)
                     }
