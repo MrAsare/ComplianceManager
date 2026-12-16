@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
 import ViewSingleRecurringObligation from '../components/ViewSingleRecurringObligation.js'
 import type { RecurringObligation } from '../types/obligation.js'
@@ -7,6 +7,7 @@ import type { RecurringObligation } from '../types/obligation.js'
 
 function ViewRecurringObligation() {
     const [obligation, setObligation] = useState<RecurringObligation>()
+    const [searchParams, setSearchParams] = useSearchParams();
     const { id } = useParams();
     const navigate = useNavigate()
 
@@ -38,6 +39,7 @@ function ViewRecurringObligation() {
                 <ViewSingleRecurringObligation
                     obligation={obligation}
                     onDeleteObligation={() => handleDeleteRecurring()}
+                    onUpdateFilters={(urlSearchParams) => setSearchParams(urlSearchParams)}
                 />
             }
         </main>

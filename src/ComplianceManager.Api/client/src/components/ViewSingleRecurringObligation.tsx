@@ -6,10 +6,10 @@ import ObligationList from './ObligationList.js';
 interface ObligationListProps {
     obligation: RecurringObligation
     onDeleteObligation: () => void
+    onUpdateFilters: (obligationFilter: URLSearchParams) => void
 }
 
-function ViewSingleRecurringObligation({ obligation, onDeleteObligation }: ObligationListProps) {
-
+function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdateFilters }: ObligationListProps) {
     const navigate = useNavigate();
 
     if (obligation === undefined) {
@@ -54,7 +54,7 @@ function ViewSingleRecurringObligation({ obligation, onDeleteObligation }: Oblig
                 </div>
 
                 {obligation.obligations &&
-                    <ObligationList obligations={obligation.obligations} />
+                    <ObligationList onUpdateFilters={onUpdateFilters} obligations={obligation.obligations} />
                 }
             </div>
         </main>
