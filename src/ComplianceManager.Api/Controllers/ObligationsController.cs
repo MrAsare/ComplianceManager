@@ -40,6 +40,11 @@ public class ObligationsController : ControllerBase
                 query = query.Where(o => o.IsComplete == searchParams.isComplete);
             }
 
+            if (searchParams.isOverdue.HasValue)
+            {
+                query = query.Where(o => o.DueOn < DateOnly.FromDateTime(DateTime.Today) && !o.IsComplete);
+            }
+
             if (searchParams.dueFrom.HasValue && searchParams.dueTo.HasValue)
             {
                 query = query.Where(o => searchParams.dueFrom <= o.DueOn && o.DueOn <= searchParams.dueTo);

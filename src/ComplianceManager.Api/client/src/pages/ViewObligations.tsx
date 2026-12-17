@@ -13,6 +13,7 @@ function ViewObligations() {
     const [searchParam, setSearchParam] = useState<string>()
     const [completionValue, setCompletionValue] = useState<string>()
     const [hasAttachments, setHasAttachments] = useState<string>()
+    const [overdueValue, setHasOverdueValue] = useState<string>()
 
 
     async function load() {
@@ -44,7 +45,7 @@ function ViewObligations() {
                             setTempFilterParams(params);
                         }}>
 
-                            <option value="">All</option>
+                            <option value="">               </option>
                             <option value="true">Complete</option>
                             <option value="false">Incomplete</option>
                             All
@@ -65,6 +66,22 @@ function ViewObligations() {
                             <option value="true">Attachments</option>
                             <option value="false">No Attachments</option>
                             All
+                        </select>
+
+                        <select className='btn btn-sm flex' value={overdueValue} onChange={(e) => {
+                            const params = new URLSearchParams(tempFilterParams);
+
+                            if (e.target.value) {
+                                params.set("isOverdue", String(e.target.value))
+                                setHasOverdueValue(e.target.value)
+                            }
+
+                            setTempFilterParams(params);
+                        }}>
+
+                            <option value="">All</option>
+                            <option value="true">Overdue</option>
+                            <option value="false">Not Overdue</option>
                         </select>
 
 
@@ -91,6 +108,7 @@ function ViewObligations() {
                                 setSearchParam("")
                                 setCompletionValue("")
                                 setHasAttachments("")
+                                setHasOverdueValue("    ")
                                 setTempFilterParams(params)
                                 setFinalQueryParams(params)
                             }

@@ -18,7 +18,7 @@ function RecurringObligationList({ recurringObligations }: ObligationListProps) 
                         <th>Title</th>
                         <th>Due</th>
                         <th>Frequency</th>
-                        <th>Active?</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -31,7 +31,7 @@ function RecurringObligationList({ recurringObligations }: ObligationListProps) 
                             <td>{obligation.title}</td>
                             <td>{obligation.dueOn}</td>
                             <td>{obligation.recurrenceFrequency}</td>
-                            <td>{obligation.isActive ? "Yes" : "No"}</td>
+                            <td><span className={`badge ${obligation.isActive ? "badge-success" : "badge-error"}`}>{obligation.isActive ? "Active" : "Inactive"}</span></td>
                         </tr>
                     ))}
                 </tbody>

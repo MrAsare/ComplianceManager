@@ -4,5 +4,8 @@ public class ObligationFilterDTO
     public DateOnly? dueFrom { get; set; }
     public DateOnly? dueTo { get; set; }
     public bool? isComplete { get; set; }
+
+    public bool? isOverdue { get; set; }
     public bool? hasAttachments { get; set; }
+
 }
