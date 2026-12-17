@@ -16,7 +16,7 @@ public class RecurringObligationsController : ControllerBase
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
-        [FromQuery] ObligationFilterDTO searchParams
+        [FromQuery] RecurringObligationFilterDTO searchParams
     )
     {
         var ownerId = User.GetObjectId();
@@ -30,10 +30,15 @@ public class RecurringObligationsController : ControllerBase
             query = query.Where(o => o.Title.Contains(searchParams.Search));
         }
 
-        // if (searchParams.isComplete.HasValue)
-        // {
-        //     query = query.Where(o => o.IsComplete == searchParams.isComplete);
-        // }
+        if (searchParams.isActive.HasValue)
+        {
+            query = query.Where(o => o.IsActive == searchParams.isActive);
+        }
+
+        if (searchParams.recurrenceFrequency.HasValue)
+        {
+            query = query.Where(o => o.RecurrenceFrequency == searchParams.recurrenceFrequency);
+        }
 
         // if (searchParams.dueFrom.HasValue && searchParams.dueTo.HasValue)
         // {
@@ -42,7 +47,7 @@ public class RecurringObligationsController : ControllerBase
 
         if (searchParams.hasAttachments.HasValue)
         {
-            query = query.Where(o => o.Attachments.Count() > 0);
+            query = query.Where(o => searchParams.hasAttachments.Value ? o.Attachments.Count >= 1 : o.Attachments.Count < 1);
         }
 
         var obligations = await query

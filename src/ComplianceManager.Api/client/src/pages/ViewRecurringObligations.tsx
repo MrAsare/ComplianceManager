@@ -66,7 +66,7 @@ function ViewRecurringObligations() {
 
                             <option value="">All</option>
                             {recurrenceFrequencies.map((freq) => (
-                                <option key={freq} value={freq.toLowerCase()}>{freq}</option>
+                                <option key={freq} value={freq}>{freq}</option>
                             ))}
                             All
                         </select>
