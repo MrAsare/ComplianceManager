@@ -34,4 +34,18 @@ public class S3FileStorageService : IFileStorageService
     {
         await _s3.DeleteObjectAsync(_bucketName, key);
     }
+
+    public string GenerateAccessURL(string key)
+    {
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = _bucketName,
+            Key = key,
+            Verb = HttpVerb.GET,
+            Expires = DateTime.UtcNow.AddMinutes(5)
+        };
+
+        return _s3.GetPreSignedURL(request);
+    }
+
 }

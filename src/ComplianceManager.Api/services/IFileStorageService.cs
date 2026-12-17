@@ -7,4 +7,6 @@ public interface IFileStorageService
     );
 
     Task DeleteAsync(string key);
+
+    string GenerateAccessURL(string key);
 }

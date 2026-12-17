@@ -150,10 +150,8 @@ public class ObligationsController : ControllerBase
                 }
                 catch (Exception cleanupException)
                 {
-                    Console.WriteLine("??????????????????????????");
                     Console.WriteLine(ex);
                     Console.WriteLine(cleanupException);
-                    Console.WriteLine("??????????????????????????");
                     return StatusCode(500, "Failed to delete uploaded attachments after upload failure");
                 }
             }
@@ -181,16 +179,52 @@ public class ObligationsController : ControllerBase
         obligation.DueOn = obligationDTO.DueOn;
         obligation.IsComplete = obligationDTO.IsComplete;
 
-        _db.ObligationAttachments.RemoveRange(obligation.Attachments);
+        var uploadedKeys = new List<string>();
 
-        foreach (var file in attachments)
+        try
         {
-            if (file.Length == 0) continue;
-            _db.ObligationAttachments.Add(new ObligationAttachment
+            foreach (var file in attachments)
             {
-                ObligationId = obligation.Id,
-                OriginalFileName = Path.GetFileName(file.FileName)
-            });
+
+                var S3ObjectKey = $"obligations/{obligation.Id}/attachments/{Guid.NewGuid()}";
+
+                if (file.Length == 0) continue;
+
+                using var stream = file.OpenReadStream();
+
+                uploadedKeys.Add(S3ObjectKey);
+
+                await _fileStorage.UploadAsync(
+                S3ObjectKey,
+                stream,
+                file.ContentType
+                );
+
+                if (file.Length == 0) continue;
+                _db.ObligationAttachments.Add(new ObligationAttachment
+                {
+                    ObligationId = obligation.Id,
+                    OriginalFileName = Path.GetFileName(file.FileName),
+                    S3ObjectKey = S3ObjectKey
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            foreach (var key in uploadedKeys)
+            {
+                try
+                {
+                    await _fileStorage.DeleteAsync(key);
+                }
+                catch (Exception cleanupException)
+                {
+                    Console.WriteLine(ex);
+                    Console.WriteLine(cleanupException);
+                    return StatusCode(500, "Failed to delete uploaded attachments after upload failure");
+                }
+            }
+            return StatusCode(500, "Failed to upload attachments.");
         }
 
         await _db.SaveChangesAsync();
@@ -206,11 +240,17 @@ public class ObligationsController : ControllerBase
 
         var obligation = await _db.Obligations
             .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
         if (obligation == null)
         {
             return NotFound();
+        }
+
+        foreach (var attachment in obligation.Attachments)
+        {
+            await _fileStorage.DeleteAsync(attachment.S3ObjectKey);
         }
 
         _db.Obligations.Remove(obligation);
