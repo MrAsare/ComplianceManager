@@ -13,7 +13,14 @@ namespace ComplianceManager.Api.Controllers;
 public class ObligationsController : ControllerBase
 {
     private readonly AppDbContext _db;
-    public ObligationsController(AppDbContext db) => _db = db;
+    private readonly IFileStorageService _fileStorage;
+    public ObligationsController(AppDbContext db,
+        IFileStorageService fileStorage
+    )
+    {
+        _db = db;
+        _fileStorage = fileStorage;
+    }
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
@@ -101,22 +108,57 @@ public class ObligationsController : ControllerBase
         _db.Obligations.Add(obligation);
         await _db.SaveChangesAsync();
 
-        foreach (var file in attachments)
+        var uploadedKeys = new List<string>();
+
+        try
         {
-            if (file.Length == 0) continue;
-            _db.ObligationAttachments.Add(new ObligationAttachment
+            foreach (var file in attachments)
             {
-                ObligationId = obligation.Id,
-                OriginalFileName = Path.GetFileName(file.FileName)
-            });
-        }
+                var S3ObjectKey = $"obligations/{obligation.Id}/attachments/{Guid.NewGuid()}";
 
-        if (attachments is { Count: > 0 })
-        {
+                if (file.Length == 0) continue;
+
+                using var stream = file.OpenReadStream();
+
+                uploadedKeys.Add(S3ObjectKey);
+
+                await _fileStorage.UploadAsync(
+                S3ObjectKey,
+                stream,
+                file.ContentType
+                );
+
+                _db.ObligationAttachments.Add(new ObligationAttachment
+                {
+                    ObligationId = obligation.Id,
+                    OriginalFileName = Path.GetFileName(file.FileName),
+                    S3ObjectKey = S3ObjectKey
+                });
+            }
+
             await _db.SaveChangesAsync();
-        }
 
-        return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
+            return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
+        }
+        catch (Exception ex)
+        {
+            foreach (var key in uploadedKeys)
+            {
+                try
+                {
+                    await _fileStorage.DeleteAsync(key);
+                }
+                catch (Exception cleanupException)
+                {
+                    Console.WriteLine("??????????????????????????");
+                    Console.WriteLine(ex);
+                    Console.WriteLine(cleanupException);
+                    Console.WriteLine("??????????????????????????");
+                    return StatusCode(500, "Failed to delete uploaded attachments after upload failure");
+                }
+            }
+            return StatusCode(500, "Failed to upload attachments.");
+        }
     }
 
     [HttpPut("{id}")]

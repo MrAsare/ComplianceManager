@@ -48,7 +48,6 @@ function ViewRecurringObligations() {
                             <option value="">All</option>
                             <option value="true">Active</option>
                             <option value="false">Inactive</option>
-                            All
                         </select>
 
 
@@ -68,7 +67,6 @@ function ViewRecurringObligations() {
                             {recurrenceFrequencies.map((freq) => (
                                 <option key={freq} value={freq}>{freq}</option>
                             ))}
-                            All
                         </select>
 
                         <select className='btn btn-sm flex' value={hasAttachments} onChange={(e) => {
@@ -85,7 +83,6 @@ function ViewRecurringObligations() {
                             <option value="">All</option>
                             <option value="true">Attachments</option>
                             <option value="false">No Attachments</option>
-                            All
                         </select>
 
 

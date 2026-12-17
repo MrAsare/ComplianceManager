@@ -6,8 +6,7 @@ public class ObligationAttachment
 
     public int? ObligationId { get; set; }
     public int? RecurringObligationId { get; set; }
-    // public Obligation Obligation { get; set; } = null!;
-    // public string StoredFileName { get; set; } = "";
+    public string S3ObjectKey { get; set; } = "";
     public string OriginalFileName { get; set; } = "";
     // public string ContentType { get; set; } = "";
     // public long SizeBytes { get; set; }

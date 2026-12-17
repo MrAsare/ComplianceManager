@@ -45,10 +45,9 @@ function ViewObligations() {
                             setTempFilterParams(params);
                         }}>
 
-                            <option value="">               </option>
+                            <option value="">All</option>
                             <option value="true">Complete</option>
                             <option value="false">Incomplete</option>
-                            All
                         </select>
 
                         <select className='btn btn-sm flex' value={hasAttachments} onChange={(e) => {
@@ -65,7 +64,6 @@ function ViewObligations() {
                             <option value="">All</option>
                             <option value="true">Attachments</option>
                             <option value="false">No Attachments</option>
-                            All
                         </select>
 
                         <select className='btn btn-sm flex' value={overdueValue} onChange={(e) => {
