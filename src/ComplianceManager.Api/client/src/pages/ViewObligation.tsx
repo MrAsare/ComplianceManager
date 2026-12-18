@@ -30,7 +30,7 @@ function ViewObligation() {
     async function handleDeleteAttachment(id: string) {
         if (id != undefined) {
             await deleteAttachment(id)
-            navigate("/")
+            await load()
         } else {
             //ERROR add in later
         }

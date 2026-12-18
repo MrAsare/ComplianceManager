@@ -110,7 +110,7 @@ public class ObligationsController : ControllerBase
         await _db.SaveChangesAsync();
 
 
-        var result = await _attachmentService.UploadAttachmentsToS3AndDB(obligation.Id, attachments);
+        var result = await _attachmentService.UploadAttachmentsToS3AndDB(false, obligation.Id, attachments);
 
         await _db.SaveChangesAsync();
 
@@ -140,19 +140,20 @@ public class ObligationsController : ControllerBase
             return NotFound();
         }
 
-        obligation.Title = obligationDTO.Title;
-        obligation.DueOn = obligationDTO.DueOn;
-        obligation.IsComplete = obligationDTO.IsComplete;
 
-        var result = await _attachmentService.UploadAttachmentsToS3AndDB(obligation.Id, attachments);
+
+        var result = await _attachmentService.UploadAttachmentsToS3AndDB(false, obligation.Id, attachments);
         await _db.SaveChangesAsync();
 
         if (!result.Success)
         {
-            _db.Obligations.Remove(obligation);
-            await _db.SaveChangesAsync();
             return StatusCode(500, result.ErrorMessage);
         }
+
+        obligation.Title = obligationDTO.Title;
+        obligation.DueOn = obligationDTO.DueOn;
+        obligation.IsComplete = obligationDTO.IsComplete;
+        await _db.SaveChangesAsync();
 
         return NoContent();
     }
@@ -177,7 +178,6 @@ public class ObligationsController : ControllerBase
 
         if (!result.Success)
         {
-            Console.WriteLine("Failed to remove attachments from S3 and DB, items may be orphaned");
             return StatusCode(500, result.ErrorMessage);
         }
 

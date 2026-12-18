@@ -1,10 +1,12 @@
 using ComplianceManager.Api.Data;
 using ComplianceManager.Api.Models;
+using Microsoft.EntityFrameworkCore;
 
 public class AttachmentService : IAttachmentService
 {
     private readonly AppDbContext _db;
     private readonly IFileStorageService _fileStorage;
+
 
     public AttachmentService(
         AppDbContext db,
@@ -15,8 +17,9 @@ public class AttachmentService : IAttachmentService
     }
 
     public async Task<DBResult> UploadAttachmentsToS3AndDB(
-    int obligationId,
-    List<IFormFile> attachments)
+        bool isRecurring,
+        int obligationId,
+        List<IFormFile> attachments)
     {
         var uploadedKeys = new List<string>();
 
@@ -24,7 +27,7 @@ public class AttachmentService : IAttachmentService
         {
             foreach (var file in attachments)
             {
-                var S3ObjectKey = $"obligations/{obligationId}/attachments/{Guid.NewGuid()}";
+                var S3ObjectKey = $"{(isRecurring ? "recurringobligations" : "obligations")}/{obligationId}/attachments/{Guid.NewGuid()}";
 
                 if (file.Length == 0) continue;
 
@@ -38,12 +41,23 @@ public class AttachmentService : IAttachmentService
                 file.ContentType
                 );
 
-                _db.ObligationAttachments.Add(new ObligationAttachment
+
+                var obligationAttachment = new ObligationAttachment
                 {
-                    ObligationId = obligationId,
                     OriginalFileName = Path.GetFileName(file.FileName),
                     S3ObjectKey = S3ObjectKey
-                });
+                };
+
+                if (isRecurring)
+                {
+                    obligationAttachment.RecurringObligationId = obligationId;
+                }
+                else
+                {
+                    obligationAttachment.ObligationId = obligationId;
+                }
+
+                _db.ObligationAttachments.Add(obligationAttachment);
 
             }
             return new DBResult

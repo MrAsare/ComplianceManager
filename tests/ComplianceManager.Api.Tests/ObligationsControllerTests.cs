@@ -53,7 +53,6 @@ public class ObligationsControllerTests : IAsyncLifetime
     {
         var bytes = Encoding.UTF8.GetBytes(content);
         var stream = new MemoryStream(bytes);
-        // Headers + ContentType avoid null issues when AttachmentService reads the file and calls IFileStorageService.UploadAsync.
         return new FormFile(stream, 0, bytes.Length, "attachments", fileName)
         {
             Headers = new HeaderDictionary(),
@@ -119,7 +118,7 @@ public class ObligationsControllerTests : IAsyncLifetime
 
     private RecurringObligationsController CreateAuthenticatedUserForRecurringObligations(AppDbContext db, string userId, bool includeObjectId = true)
     {
-        var controller = new RecurringObligationsController(db);
+        var controller = new RecurringObligationsController(db, _attachmentService);
 
         var user = new ClaimsPrincipal(
             new ClaimsIdentity(

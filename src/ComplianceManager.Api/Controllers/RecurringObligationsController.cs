@@ -8,11 +8,18 @@ namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
 [ApiController]
-[Microsoft.AspNetCore.Mvc.Route("api/[controller]")]
+[Route("api/[controller]")]
 public class RecurringObligationsController : ControllerBase
 {
     private readonly AppDbContext _db;
-    public RecurringObligationsController(AppDbContext db) => _db = db;
+    private readonly IAttachmentService _attachmentService;
+    public RecurringObligationsController(AppDbContext db,
+        IAttachmentService attachmentService
+    )
+    {
+        _db = db;
+        _attachmentService = attachmentService;
+    }
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
@@ -96,18 +103,16 @@ public class RecurringObligationsController : ControllerBase
 
         await _db.SaveChangesAsync();
 
-        foreach (var file in attachments)
-        {
-            if (file.Length == 0) continue;
-
-            _db.ObligationAttachments.Add(new ObligationAttachment
-            {
-                RecurringObligationId = recurringObligation.Id,
-                OriginalFileName = Path.GetFileName(file.FileName)
-            });
-        }
+        var result = await _attachmentService.UploadAttachmentsToS3AndDB(true, recurringObligation.Id, attachments);
 
         await _db.SaveChangesAsync();
+
+        if (!result.Success)
+        {
+            _db.RecurringObligations.Remove(recurringObligation);
+            await _db.SaveChangesAsync();
+            return StatusCode(500, result.ErrorMessage);
+        }
 
         var obligation = new Obligation
         {
@@ -139,20 +144,18 @@ public class RecurringObligationsController : ControllerBase
             return NotFound();
         }
 
+        var result = await _attachmentService.UploadAttachmentsToS3AndDB(true, recurringObligation.Id, attachments);
+
+        await _db.SaveChangesAsync();
+
+        if (!result.Success)
+        {
+            return StatusCode(500, result.ErrorMessage);
+        }
 
         recurringObligation.Title = obligationDTO.Title;
         recurringObligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency;
         recurringObligation.IsActive = obligationDTO.IsActive;
-
-        foreach (var file in attachments)
-        {
-            if (file.Length == 0) continue;
-            _db.ObligationAttachments.Add(new ObligationAttachment
-            {
-                RecurringObligationId = recurringObligation.Id,
-                OriginalFileName = Path.GetFileName(file.FileName)
-            });
-        }
 
         await _db.SaveChangesAsync();
 
@@ -167,21 +170,22 @@ public class RecurringObligationsController : ControllerBase
 
         var obligation = await _db.RecurringObligations
             .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+            .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
         if (obligation == null)
         {
             return NotFound();
         }
-        var attachments = await _db.ObligationAttachments
-            .Where(a => a.RecurringObligationId == id)
-            .ToListAsync();
 
-        _db.ObligationAttachments.RemoveRange(attachments);
-        await _db.SaveChangesAsync();
+        var result = await _attachmentService.DeleteAttachmentsFromS3AndDB(obligation.Attachments);
+
+        if (!result.Success)
+        {
+            return StatusCode(500, result.ErrorMessage);
+        }
 
         _db.RecurringObligations.Remove(obligation);
-
         await _db.SaveChangesAsync();
         return NoContent();
 
