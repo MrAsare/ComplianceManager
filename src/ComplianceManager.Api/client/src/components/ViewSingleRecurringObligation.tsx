@@ -7,6 +7,7 @@ interface ObligationListProps {
     obligation: RecurringObligation
     onDeleteObligation: () => void
     onUpdateFilters: (obligationFilter: URLSearchParams) => void
+    onDeleteAttachment: (id: number) => void
 }
 
 function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdateFilters }: ObligationListProps) {
@@ -40,7 +41,7 @@ function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdat
                 </fieldset>
 
                 {obligation.attachments && <div className='mx-auto w-full max-w-2xl'>
-                    <AttachmentsList attachments={obligation.attachments} />
+                    <AttachmentsList onDeleteAttachment={onDeleteObligation} attachments={obligation.attachments} />
                 </div>
                 }
 
