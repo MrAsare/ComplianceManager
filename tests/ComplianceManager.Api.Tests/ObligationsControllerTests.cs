@@ -97,7 +97,7 @@ public class ObligationsControllerTests : IAsyncLifetime
     private ObligationsController CreateAuthenticatedUserForObligations(AppDbContext db, string userId, bool includeObjectId = true)
     {
 
-        var controller = new ObligationsController(db, _fileStorage, _attachmentService);
+        var controller = new ObligationsController(db, _attachmentService);
 
         var user = new ClaimsPrincipal(
             new ClaimsIdentity(

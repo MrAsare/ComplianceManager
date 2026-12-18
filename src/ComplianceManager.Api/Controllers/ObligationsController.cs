@@ -13,16 +13,13 @@ namespace ComplianceManager.Api.Controllers;
 public class ObligationsController : ControllerBase
 {
     private readonly AppDbContext _db;
-    private readonly IFileStorageService _fileStorage;
 
     private readonly IAttachmentService _attachmentService;
     public ObligationsController(AppDbContext db,
-        IFileStorageService fileStorage,
         IAttachmentService attachmentService
     )
     {
         _db = db;
-        _fileStorage = fileStorage;
         _attachmentService = attachmentService;
     }
 
