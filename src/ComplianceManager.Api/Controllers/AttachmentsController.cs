@@ -53,6 +53,21 @@ public class AttachmentsController : ControllerBase
         if (!belongsToUser)
             return Forbid();
 
+        try
+        {
+            await _fileStorage.DeleteAsync(attachment.S3ObjectKey);
+        }
+        catch (Exception ex)
+        {
+            //Mark for deletion later in the future?
+            Console.WriteLine("Error deleting attachment");
+            Console.WriteLine(ex);
+            return StatusCode(
+            StatusCodes.Status500InternalServerError,
+            "Failed to delete attachment."
+        );
+        }
+
         _db.ObligationAttachments.Remove(attachment);
         await _db.SaveChangesAsync();
 

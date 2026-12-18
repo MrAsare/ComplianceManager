@@ -6,9 +6,10 @@ interface ObligationListProps {
     obligation: Obligation
     onDeleteObligation: (id: number) => void
     onMarkComplete: (id: number, isComplete: boolean) => void
+    onDeleteAttachment: (id: number) => void
 }
 
-function ViewSingleObligation({ obligation, onDeleteObligation, onMarkComplete }: ObligationListProps) {
+function ViewSingleObligation({ obligation, onDeleteObligation, onMarkComplete, onDeleteAttachment }: ObligationListProps) {
 
     const navigate = useNavigate();
 
@@ -30,7 +31,7 @@ function ViewSingleObligation({ obligation, onDeleteObligation, onMarkComplete }
             </fieldset>
 
             {obligation.attachments && <div className='mx-auto w-full max-w-2xl'>
-                <AttachmentsList attachments={obligation.attachments} />
+                <AttachmentsList onDeleteAttachment={onDeleteAttachment} attachments={obligation.attachments} />
             </div>
             }
 

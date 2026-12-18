@@ -3,8 +3,9 @@ import type { ObligationAttachment } from '../types/obligation.js';
 
 interface AttachmentsListProps {
     attachments: ObligationAttachment[]
+    onDeleteAttachment: (attachmentId: number) => void;
 }
-function AttachmentsList({ attachments }: AttachmentsListProps) {
+function AttachmentsList({ attachments, onDeleteAttachment }: AttachmentsListProps) {
 
     async function handleAttachmentClick(attachmentId: number) {
 
@@ -22,13 +23,19 @@ function AttachmentsList({ attachments }: AttachmentsListProps) {
             <legend className='fieldset-legend text-lg'>Attachments</legend>
             {attachments && attachments.map((attachment: ObligationAttachment) => (
                 <li key={attachment.id} className='list-row'>
-                    <button
-                        key={attachment.id}
-                        onClick={() => handleAttachmentClick(attachment.id)}
-                        className="text-blue-600 hover:underline cursor-pointer"
-                    >
-                        {attachment.originalFileName}
-                    </button>
+                    <div className='flex gap-2'>
+                        <button
+                            key={attachment.id}
+                            onClick={() => handleAttachmentClick(attachment.id)}
+                            className="text-blue-600 hover:underline cursor-pointer"
+                        >
+                            {attachment.originalFileName}
+                        </button>
+                        <button
+                            className='btn btn-xs btn-error'
+                            onClick={() => onDeleteAttachment(attachment.id)}
+                        >X</button>
+                    </div>
                 </li>
             ))}
         </fieldset>
