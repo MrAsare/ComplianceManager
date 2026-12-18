@@ -10,7 +10,7 @@ interface ObligationListProps {
     onDeleteAttachment: (id: number) => void
 }
 
-function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdateFilters }: ObligationListProps) {
+function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdateFilters, onDeleteAttachment }: ObligationListProps) {
     const navigate = useNavigate();
 
     if (obligation === undefined) {
@@ -41,7 +41,7 @@ function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdat
                 </fieldset>
 
                 {obligation.attachments && <div className='mx-auto w-full max-w-2xl'>
-                    <AttachmentsList onDeleteAttachment={onDeleteObligation} attachments={obligation.attachments} />
+                    <AttachmentsList onDeleteAttachment={onDeleteAttachment} attachments={obligation.attachments} />
                 </div>
                 }
 
