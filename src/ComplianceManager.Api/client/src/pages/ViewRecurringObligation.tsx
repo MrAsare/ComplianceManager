@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
+import { deleteAttachment, deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
 import ViewSingleRecurringObligation from '../components/ViewSingleRecurringObligation.js'
 import type { RecurringObligation } from '../types/obligation.js'
 
@@ -29,6 +29,15 @@ function ViewRecurringObligation() {
 
     }
 
+    async function handleDeleteAttachment(id: string) {
+        if (id != undefined) {
+            await deleteAttachment(id)
+            navigate("/")
+        } else {
+            //ERROR add in later
+        }
+    }
+
     useEffect(() => {
         load()
     }, []);
@@ -40,6 +49,7 @@ function ViewRecurringObligation() {
                     obligation={obligation}
                     onDeleteObligation={() => handleDeleteRecurring()}
                     onUpdateFilters={(urlSearchParams) => setSearchParams(urlSearchParams)}
+                    onDeleteAttachment={(id: number) => handleDeleteAttachment(String(id))}
                 />
             }
         </main>
