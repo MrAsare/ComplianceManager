@@ -21,6 +21,10 @@ export function getObligation(id?: string): Promise<Obligation | null> {
     return apiRequest<Obligation>(`${api}/${id}`)
 }
 
+export function getAttachmentURL(id: string): Promise<{ url: string } | null> {
+    return apiRequest<{ url: string }>(`${apiAttachments}/${id}`)
+}
+
 export function createObligation(obligation: CreateObligationDto): Promise<Obligation> {
     const formData = new FormData();
 
@@ -103,6 +107,8 @@ export function deleteAttachment(id: string): Promise<RecurringObligation | null
         method: "DELETE",
     }) as Promise<RecurringObligation>;
 }
+
+
 
 export function markCompletion(id: string, isComplete: boolean): Promise<Obligation | null> {
     console.log("Sending api request to mark as ", isComplete ? "Complete" : "Incomplete")

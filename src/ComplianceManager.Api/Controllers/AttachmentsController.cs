@@ -8,7 +8,7 @@ namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
 [ApiController]
-[Route("api/[controller]")]
+[Microsoft.AspNetCore.Mvc.Route("api/[controller]")]
 public class AttachmentsController : ControllerBase
 {
     private readonly AppDbContext _db;

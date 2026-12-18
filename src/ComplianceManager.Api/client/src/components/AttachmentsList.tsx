@@ -1,4 +1,4 @@
-import { apiRequest } from '../api/api.js';
+import { getAttachmentURL } from '../api/obligationsApi.js';
 import type { ObligationAttachment } from '../types/obligation.js';
 
 interface AttachmentsListProps {
@@ -7,19 +7,13 @@ interface AttachmentsListProps {
 function AttachmentsList({ attachments }: AttachmentsListProps) {
 
     async function handleAttachmentClick(attachmentId: number) {
-        try {
-            const result = await apiRequest<{ url: string }>(
-                `http://localhost:5143/api/Attachments/${attachmentId}`,
-            );
 
-            // if (result) {
-            //     window.open(result.url, "_blank", "noopener,noreferrer");
-            // }
-            // //Report error
-            console.log(result?.url)
-        }
-        catch (error) {
-            console.error("Failed to open attachment:", error);
+        const result = await getAttachmentURL(String(attachmentId))
+
+        if (result) {
+            window.open(result.url, "_blank", "noopener,noreferrer");
+        } else {
+            //Add error later
         }
     }
 

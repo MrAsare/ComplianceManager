@@ -14,12 +14,16 @@ public class ObligationsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly IFileStorageService _fileStorage;
+
+    private readonly IAttachmentService _attachmentService;
     public ObligationsController(AppDbContext db,
-        IFileStorageService fileStorage
+        IFileStorageService fileStorage,
+        IAttachmentService attachmentService
     )
     {
         _db = db;
         _fileStorage = fileStorage;
+        _attachmentService = attachmentService;
     }
 
     [HttpGet]
@@ -37,6 +41,7 @@ public class ObligationsController : ControllerBase
         if (searchParams is not null)
         {
 
+            //Eventually move this elsewhere
             if (searchParams.Search is not null)
             {
                 query = query.Where(o => o.Title.Contains(searchParams.Search));
@@ -90,7 +95,6 @@ public class ObligationsController : ControllerBase
         return Ok(obligation);
     }
 
-
     [HttpPost]
     public async Task<IActionResult> Create([FromForm] CreateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments)
     {
@@ -104,59 +108,23 @@ public class ObligationsController : ControllerBase
             OwnerId = ownerId,
         };
 
-
         _db.Obligations.Add(obligation);
+
         await _db.SaveChangesAsync();
 
-        var uploadedKeys = new List<string>();
 
-        try
+        var result = await _attachmentService.UploadAttachmentsToS3AndDB(obligation.Id, attachments);
+
+        await _db.SaveChangesAsync();
+
+        if (!result.Success)
         {
-            foreach (var file in attachments)
-            {
-                var S3ObjectKey = $"obligations/{obligation.Id}/attachments/{Guid.NewGuid()}";
-
-                if (file.Length == 0) continue;
-
-                using var stream = file.OpenReadStream();
-
-                uploadedKeys.Add(S3ObjectKey);
-
-                await _fileStorage.UploadAsync(
-                S3ObjectKey,
-                stream,
-                file.ContentType
-                );
-
-                _db.ObligationAttachments.Add(new ObligationAttachment
-                {
-                    ObligationId = obligation.Id,
-                    OriginalFileName = Path.GetFileName(file.FileName),
-                    S3ObjectKey = S3ObjectKey
-                });
-            }
-
+            _db.Obligations.Remove(obligation);
             await _db.SaveChangesAsync();
+            return StatusCode(500, result.ErrorMessage);
+        }
 
-            return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
-        }
-        catch (Exception ex)
-        {
-            foreach (var key in uploadedKeys)
-            {
-                try
-                {
-                    await _fileStorage.DeleteAsync(key);
-                }
-                catch (Exception cleanupException)
-                {
-                    Console.WriteLine(ex);
-                    Console.WriteLine(cleanupException);
-                    return StatusCode(500, "Failed to delete uploaded attachments after upload failure");
-                }
-            }
-            return StatusCode(500, "Failed to upload attachments.");
-        }
+        return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
     }
 
     [HttpPut("{id}")]
@@ -179,55 +147,15 @@ public class ObligationsController : ControllerBase
         obligation.DueOn = obligationDTO.DueOn;
         obligation.IsComplete = obligationDTO.IsComplete;
 
-        var uploadedKeys = new List<string>();
-
-        try
-        {
-            foreach (var file in attachments)
-            {
-
-                var S3ObjectKey = $"obligations/{obligation.Id}/attachments/{Guid.NewGuid()}";
-
-                if (file.Length == 0) continue;
-
-                using var stream = file.OpenReadStream();
-
-                uploadedKeys.Add(S3ObjectKey);
-
-                await _fileStorage.UploadAsync(
-                S3ObjectKey,
-                stream,
-                file.ContentType
-                );
-
-                if (file.Length == 0) continue;
-                _db.ObligationAttachments.Add(new ObligationAttachment
-                {
-                    ObligationId = obligation.Id,
-                    OriginalFileName = Path.GetFileName(file.FileName),
-                    S3ObjectKey = S3ObjectKey
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            foreach (var key in uploadedKeys)
-            {
-                try
-                {
-                    await _fileStorage.DeleteAsync(key);
-                }
-                catch (Exception cleanupException)
-                {
-                    Console.WriteLine(ex);
-                    Console.WriteLine(cleanupException);
-                    return StatusCode(500, "Failed to delete uploaded attachments after upload failure");
-                }
-            }
-            return StatusCode(500, "Failed to upload attachments.");
-        }
-
+        var result = await _attachmentService.UploadAttachmentsToS3AndDB(obligation.Id, attachments);
         await _db.SaveChangesAsync();
+
+        if (!result.Success)
+        {
+            _db.Obligations.Remove(obligation);
+            await _db.SaveChangesAsync();
+            return StatusCode(500, result.ErrorMessage);
+        }
 
         return NoContent();
     }
@@ -248,15 +176,17 @@ public class ObligationsController : ControllerBase
             return NotFound();
         }
 
-        foreach (var attachment in obligation.Attachments)
+        var result = await _attachmentService.DeleteAttachmentsFromS3AndDB(obligation.Attachments);
+
+        if (!result.Success)
         {
-            await _fileStorage.DeleteAsync(attachment.S3ObjectKey);
+            Console.WriteLine("Failed to remove attachments from S3 and DB, items may be orphaned");
+            return StatusCode(500, result.ErrorMessage);
         }
 
         _db.Obligations.Remove(obligation);
         await _db.SaveChangesAsync();
         return NoContent();
-
     }
 
     [HttpPatch("{id}/completion")]
