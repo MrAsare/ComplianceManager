@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
 import type { ActivityHistory, Obligation } from '../types/obligation.js'
 import AttachmentsList from './AttachmentsList.js'
+import ObligationHistory from './ObligationHistory.js'
 
 interface ObligationListProps {
     obligation: Obligation
@@ -54,10 +55,15 @@ function ViewSingleObligation({ obligation,
                 }}>
                     {obligation.isComplete ? "Mark Incomplete" : "Mark Complete"}
                 </button>
-                {obligationHistory &&
-                    obligationHistory.map((historyItem: ActivityHistory) => (<p key={historyItem.id}>{historyItem.description}</p>))
-                }
+                <div className='flex flex-col'>
+
+                </div>
+
             </div>
+
+            {obligationHistory &&
+                <ObligationHistory obligationHistory={obligationHistory} />
+            }
         </div >
 
     )

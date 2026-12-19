@@ -7,4 +7,6 @@ public class ActivityHistory
     public required int EntityId { get; set; }
     public required string EntityType { get; set; }
     public required string Description { get; set; }
+
+    public List<ActivityChange> Changes { get; set; } = [];
 }

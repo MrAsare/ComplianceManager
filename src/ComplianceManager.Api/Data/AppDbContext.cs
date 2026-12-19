@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ComplianceManager.Api.Models;
 using Microsoft.EntityFrameworkCore;
 namespace ComplianceManager.Api.Data;
@@ -35,6 +36,16 @@ public class AppDbContext : DbContext
             .WithOne()
             .HasForeignKey(a => a.RecurringObligationId)
             .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<ActivityHistory>()
+            .Property(x => x.Changes)
+            .HasConversion(
+                v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+                v => JsonSerializer.Deserialize<List<ActivityChange>>(
+                    v,
+                    (JsonSerializerOptions?)null
+                ) ?? new List<ActivityChange>()
+            );
 
     }
 

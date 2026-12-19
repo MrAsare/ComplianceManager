@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
 using System;
 using System.Net.Http.Headers;
+using Amazon.Auth.AccessControlPolicy;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -138,6 +139,46 @@ public class ObligationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
     }
 
+    private static void AddChange<T>(
+    List<ActivityChange> changes,
+    string propertyName,
+    T? oldValue,
+    T? newValue)
+    {
+        if (EqualityComparer<T>.Default.Equals(oldValue, newValue))
+            return;
+
+        changes.Add(new ActivityChange
+        {
+            PropertyName = propertyName,
+            OldValue = oldValue?.ToString(),
+            NewValue = newValue?.ToString()
+        });
+    }
+
+
+    private List<ActivityChange> getChangesFromUpdate(UpdateObligationDto updateDto, Obligation obligation, List<IFormFile> attachments)
+    {
+        var changes = new List<ActivityChange>();
+
+        AddChange<string>(changes, "Title", obligation.Title, updateDto.Title);
+        AddChange<DateOnly>(changes, "Due Date", obligation.DueOn, updateDto.DueOn);
+        AddChange<bool>(changes, "Is Complete", obligation.IsComplete, updateDto.IsComplete);
+
+        attachments.ForEach((attachment) =>
+        {
+            ActivityChange attachmentsChange = new()
+            {
+                PropertyName = "Attachment",
+                OldValue = "",
+                NewValue = attachment.FileName
+            };
+            changes.Add(attachmentsChange);
+        });
+
+        return changes;
+    }
+
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromForm] UpdateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments)
     {
@@ -164,9 +205,26 @@ public class ObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
+        ActivityHistory activityHistory = new ActivityHistory
+        {
+            OwnerId = ownerId,
+            Timestamp = DateTime.UtcNow,
+            EntityId = obligation.Id,
+            EntityType = "Obligation",
+            Action = ActionType.Update,
+            Description = "Updated Obligation",
+            Changes = getChangesFromUpdate(obligationDTO, obligation, attachments)
+        };
+
         obligation.Title = obligationDTO.Title;
         obligation.DueOn = obligationDTO.DueOn;
         obligation.IsComplete = obligationDTO.IsComplete;
+
+        await _db.SaveChangesAsync();
+        _db.ActivityHistory.Add(
+            activityHistory
+        );
+
         await _db.SaveChangesAsync();
 
         return NoContent();
@@ -217,6 +275,21 @@ public class ObligationsController : ControllerBase
         }
 
         obligation.IsComplete = dto.IsComplete;
+
+        var activityDescription =
+
+        _db.ActivityHistory.Add(
+            new ActivityHistory
+            {
+                OwnerId = ownerId,
+                Timestamp = DateTime.UtcNow,
+                EntityId = obligation.Id,
+                EntityType = "Obligation",
+                Action = ActionType.Complete,
+                Description = dto.IsComplete ? "Marked Complete" : "Marked Incomplete"
+            }
+        );
+
         await _db.SaveChangesAsync();
 
         return NoContent();

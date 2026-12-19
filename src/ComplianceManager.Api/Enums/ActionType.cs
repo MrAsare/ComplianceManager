@@ -3,5 +3,7 @@ public enum ActionType
     Create,
     Delete,
 
-    Update
+    Update,
+    Complete,
+    Incomplete
 }

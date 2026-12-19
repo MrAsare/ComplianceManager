@@ -121,4 +121,11 @@ export interface ActivityHistory {
     entityId: number;
     entityType: EntityTypeValue;
     description: string;
+    changes: ActivityChange[];
+}
+
+export interface ActivityChange {
+    propertyName: string,
+    oldValue?: string,
+    newValue?: string,
 }

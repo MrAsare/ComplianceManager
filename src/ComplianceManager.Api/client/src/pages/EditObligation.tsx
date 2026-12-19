@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { getObligation, getRecurringObligation, updateObligation, updateRecurringObligation } from '../api/obligationsApi.js'
 import ObligationForm from '../components/ObligationForm.js'
 import type { Obligation, ObligationFormData, RecurringObligation, UpdateObligationDto, UpdateRecurringObligationDto } from '../types/obligation.js'
@@ -8,6 +8,7 @@ import type { Obligation, ObligationFormData, RecurringObligation, UpdateObligat
 function EditObligation() {
     const [obligation, setObligation] = useState<Obligation | RecurringObligation>();
     const { id } = useParams();
+    const navigate = useNavigate();
 
     const location = useLocation();
     const isRecurringPath = location.pathname.startsWith("/recurringobligations");
@@ -73,7 +74,6 @@ function EditObligation() {
             }
 
             await updateRecurringObligation(updateDto, id);
-            await load();
         } else {
 
             const updateDto: UpdateObligationDto = {
@@ -83,9 +83,9 @@ function EditObligation() {
                 dueOn: obligation.dueOn
             }
             await updateObligation(updateDto, id);
-            await load();
         }
 
+        navigate('..', { relative: 'path' });
     }
 
     return (
