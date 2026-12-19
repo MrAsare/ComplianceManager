@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
 using System;
+using System.Net.Http.Headers;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -120,6 +121,19 @@ public class ObligationsController : ControllerBase
             await _db.SaveChangesAsync();
             return StatusCode(500, result.ErrorMessage);
         }
+
+        _db.ActivityHistory.Add(
+            new ActivityHistory
+            {
+                OwnerId = ownerId,
+                Timestamp = DateTime.UtcNow,
+                EntityId = obligation.Id,
+                EntityType = "Obligation",
+                Action = ActionType.Create,
+                Description = "Created Obligation"
+            }
+        );
+        await _db.SaveChangesAsync();
 
         return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
     }

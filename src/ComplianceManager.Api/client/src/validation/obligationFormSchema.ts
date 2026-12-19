@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { recurrenceFrequencies } from "../types/obligation";
+import { RecurrenceFrequencies } from "../types/obligation";
 
 export const obligationFormSchema = z.object({
     title: z.string().trim().min(1, "Title is required")
@@ -16,7 +16,7 @@ export const obligationFormSchema = z.object({
 
     isActive: z.boolean().optional(),
 
-    recurrenceFrequency: z.enum(recurrenceFrequencies).optional().nullable(),
+    recurrenceFrequency: z.enum(RecurrenceFrequencies).optional().nullable(),
 
 }).superRefine((data, ctx) => {
 

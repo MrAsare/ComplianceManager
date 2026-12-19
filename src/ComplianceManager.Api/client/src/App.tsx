@@ -15,13 +15,22 @@ function App() {
             <Routes>
                 <Route element={<Layout />}>
                     <Route path="/" element={<Dashboard />} />
+
                     <Route path="/obligations/create" element={<CreateObligation />} />
+
                     <Route path="/obligations" element={<ViewObligations />} />
                     <Route path="/recurringobligations" element={<ViewRecurringObligations />} />
+
                     <Route path="/obligations/:id" element={<ViewObligation />} />
+                    <Route path="/recurringobligations/:id" element={<ViewRecurringObligation />} />
+
+
                     <Route path="/obligations/:id/edit" element={<EditObligation />} />
                     <Route path="/recurringobligations/:id/edit" element={<EditObligation />} />
-                    <Route path="/recurringobligations/:id" element={<ViewRecurringObligation />} />
+
+                    <Route path="/obligations/:id/activity-history" element={<br />} />
+                    <Route path="/recurringobligations/:id/activity-history" element={<br />} />
+
                 </Route>
             </Routes>
         </main>

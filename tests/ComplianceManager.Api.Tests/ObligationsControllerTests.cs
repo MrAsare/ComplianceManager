@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
+using ComplianceManager.Api.Enums;
 using ComplianceManager.Api.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -81,7 +82,7 @@ public class ObligationsControllerTests : IAsyncLifetime
         Title = "User 1 obligation recurring",
         DueOn = DateOnly.FromDateTime(DateTime.Today),
         OwnerId = user1ID,
-        RecurrenceFrequency = Enums.RecurrenceFrequency.Monthly,
+        RecurrenceFrequency = RecurrenceFrequency.Monthly,
         IsActive = false
     };
     private static RecurringObligation CreateUser2RecurringObligation() => new()
@@ -89,7 +90,7 @@ public class ObligationsControllerTests : IAsyncLifetime
         Title = "User 2 obligation recurring",
         DueOn = DateOnly.FromDateTime(DateTime.Today),
         OwnerId = user2ID,
-        RecurrenceFrequency = Enums.RecurrenceFrequency.Quarterly,
+        RecurrenceFrequency = RecurrenceFrequency.Quarterly,
         IsActive = true
     };
 

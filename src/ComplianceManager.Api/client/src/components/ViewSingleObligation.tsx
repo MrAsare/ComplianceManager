@@ -1,15 +1,21 @@
 import { useNavigate } from 'react-router'
-import type { Obligation } from '../types/obligation.js'
+import type { ActivityHistory, Obligation } from '../types/obligation.js'
 import AttachmentsList from './AttachmentsList.js'
 
 interface ObligationListProps {
     obligation: Obligation
+    obligationHistory?: ActivityHistory[]
     onDeleteObligation: (id: number) => void
     onMarkComplete: (id: number, isComplete: boolean) => void
     onDeleteAttachment: (id: number) => void
 }
 
-function ViewSingleObligation({ obligation, onDeleteObligation, onMarkComplete, onDeleteAttachment }: ObligationListProps) {
+function ViewSingleObligation({ obligation,
+    obligationHistory,
+    onDeleteObligation,
+    onMarkComplete,
+    onDeleteAttachment,
+}: ObligationListProps) {
 
     const navigate = useNavigate();
 
@@ -48,6 +54,9 @@ function ViewSingleObligation({ obligation, onDeleteObligation, onMarkComplete, 
                 }}>
                     {obligation.isComplete ? "Mark Incomplete" : "Mark Complete"}
                 </button>
+                {obligationHistory &&
+                    obligationHistory.map((historyItem: ActivityHistory) => (<p key={historyItem.id}>{historyItem.description}</p>))
+                }
             </div>
         </div >
 

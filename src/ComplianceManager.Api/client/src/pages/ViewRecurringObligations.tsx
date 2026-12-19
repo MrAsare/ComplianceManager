@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { getRecurringObligations } from "../api/obligationsApi";
 import FilterBar from "../components/FilterBar";
 import RecurringObligationList from "../components/RecurringObligationList";
-import { recurrenceFrequencies, RecurringObligation } from "../types/obligation";
+import { RecurrenceFrequencies, RecurringObligation } from "../types/obligation";
 
 function ViewRecurringObligations() {
     const [recurringObligations, setRecurringObligations] = useState<RecurringObligation[]>([])
@@ -64,7 +64,7 @@ function ViewRecurringObligations() {
                         }}>
 
                             <option value="">All</option>
-                            {recurrenceFrequencies.map((freq) => (
+                            {RecurrenceFrequencies.map((freq) => (
                                 <option key={freq} value={freq}>{freq}</option>
                             ))}
                         </select>

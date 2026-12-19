@@ -1,13 +1,20 @@
-import type { CreateObligationDto, CreateRecurringObligationDto, Obligation, RecurringObligation, UpdateObligationDto, UpdateRecurringObligationDto } from "../types/obligation";
+import type { ActivityHistory, ActivityHistoryDto, CreateObligationDto, CreateRecurringObligationDto, Obligation, RecurringObligation, UpdateObligationDto, UpdateRecurringObligationDto } from "../types/obligation";
 import { apiRequest } from "./api";
 
 const api = "http://localhost:5143/api/Obligations";
 const apiRecurring = "http://localhost:5143/api/RecurringObligations";
 const apiAttachments = "http://localhost:5143/api/Attachments";
+const apiHistory = "http://localhost:5143/api/ActivityHistory";
 
 export function getObligations(urlSearchParams: string): Promise<Obligation[]> {
     return apiRequest(`${api}${urlSearchParams ? `?${urlSearchParams}` : ''}`) as Promise<Obligation[]>;
 }
+
+export function getHistory(dto: ActivityHistoryDto): Promise<ActivityHistory[]> {
+    console.log(`${apiHistory}/${dto.entityType}/${dto.entityId}`)
+    return apiRequest(`${apiHistory}/${dto.entityType}/${dto.entityId}`) as Promise<ActivityHistory[]>;
+}
+
 
 export function getRecurringObligations(urlSearchParams: string): Promise<RecurringObligation[]> {
     return apiRequest(`${apiRecurring}${urlSearchParams ? `?${urlSearchParams}` : ''}`) as Promise<RecurringObligation[]>;

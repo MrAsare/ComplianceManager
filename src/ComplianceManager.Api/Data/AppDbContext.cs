@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
 
     public DbSet<RecurringObligation> RecurringObligations => Set<RecurringObligation>();
 
+    public DbSet<ActivityHistory> ActivityHistory => Set<ActivityHistory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

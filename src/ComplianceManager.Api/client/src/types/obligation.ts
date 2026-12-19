@@ -85,7 +85,7 @@ export interface UpdateRecurringObligationDto {
     isActive?: boolean;
 }
 
-export const recurrenceFrequencies = [
+export const RecurrenceFrequencies = [
     "Daily",
     "Weekly",
     "Monthly",
@@ -93,4 +93,32 @@ export const recurrenceFrequencies = [
     "Annually"
 ] as const;
 
-export type RecurrenceFrequency = typeof recurrenceFrequencies[number];
+export const ActionType = {
+    Create: "Create",
+    Delete: "Delete",
+    Update: "Update",
+} as const;
+
+export const EntityType = {
+    Obligation: "Obligation",
+    RecurringObligation: "RecurringObligation",
+} as const;
+
+export type RecurrenceFrequency = typeof RecurrenceFrequencies[number];
+export type ActionTypeValue = (typeof ActionType)[keyof typeof ActionType];
+export type EntityTypeValue = (typeof EntityType)[keyof typeof EntityType];
+
+export interface ActivityHistoryDto {
+    entityId: string,
+    entityType: EntityTypeValue
+}
+
+export interface ActivityHistory {
+    id: number;
+    ownerId: string;
+    action: ActionTypeValue;
+    timestamp: string;
+    entityId: number;
+    entityType: EntityTypeValue;
+    description: string;
+}

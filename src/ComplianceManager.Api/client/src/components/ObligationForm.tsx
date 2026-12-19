@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { z } from "zod";
-import { ObligationFormData, recurrenceFrequencies, RecurrenceFrequency } from "../types/obligation";
+import { ObligationFormData, RecurrenceFrequencies, RecurrenceFrequency } from "../types/obligation";
 import { obligationFormSchema } from "../validation/obligationFormSchema";
 interface ObligationFormProps {
     onSubmit: (data: ObligationFormData) => void;
@@ -88,7 +88,7 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
                             defaultValue={initialValues?.recurrenceFrequency ?? "Daily"}
                             required
                         >
-                            {recurrenceFrequencies.map(frequency => (
+                            {RecurrenceFrequencies.map(frequency => (
                                 <option key={frequency} value={frequency}>
                                     {frequency}
                                 </option>
