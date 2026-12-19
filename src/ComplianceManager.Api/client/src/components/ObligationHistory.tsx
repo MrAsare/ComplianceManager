@@ -14,10 +14,28 @@ function ObligationHistory({ obligationHistory }: ObligationHistoryProps) {
         <div className="flex flex-col">
             {
                 obligationHistory.map((historyItem, index) => (
-                    <div tabIndex={index} className="text-sm bg-base-100 border-base-300 border mx-auto">
-                        <div className="bg-amber-200">{`${historyItem.action} on ${historyItem.timestamp.split("T")[0].split(".")[0]}`}</div>
-                        {historyItem.changes.map((change, index) => (
-                            <div key={`${change.propertyName}-${index}`}>{` ${change.oldValue ? "Updated" : "Added"} ${change.propertyName} ${change.oldValue} ${change.oldValue ? "=>" : ""}  ${change.newValue}`}</div>
+                    <div key={index} className="text-sm bg-base-100 border-base-300 border mx-auto">
+                        <div className="bg-amber-200 text-center ">
+
+                            {
+                                new Date(historyItem.timestamp).toLocaleString("en-GB", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    hour12: false
+                                })
+                            }
+                        </div>
+                        <div>{historyItem.changes ? "" : `${historyItem.action}`}</div>
+
+
+                        {historyItem.changes && historyItem.changes.map((change, index) => (
+                            <div key={`${change.propertyName}-${index}`}>
+
+                                <div >{`${change.oldValue ? "Updated" : "Added"} ${change.propertyName} ${change.oldValue} ${change.oldValue ? "=>" : ""}  ${change.newValue}`}</div>
+                            </div>
                         ))}
                     </div>
                 ))

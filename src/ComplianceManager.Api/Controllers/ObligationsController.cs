@@ -157,7 +157,7 @@ public class ObligationsController : ControllerBase
     }
 
 
-    private List<ActivityChange> getChangesFromUpdate(UpdateObligationDto updateDto, Obligation obligation, List<IFormFile> attachments)
+    private List<ActivityChange>? getChangesFromUpdate(UpdateObligationDto updateDto, Obligation obligation, List<IFormFile> attachments)
     {
         var changes = new List<ActivityChange>();
 
@@ -176,7 +176,7 @@ public class ObligationsController : ControllerBase
             changes.Add(attachmentsChange);
         });
 
-        return changes;
+        return changes.Any() ? changes : null;
     }
 
     [HttpPut("{id}")]
@@ -221,9 +221,13 @@ public class ObligationsController : ControllerBase
         obligation.IsComplete = obligationDTO.IsComplete;
 
         await _db.SaveChangesAsync();
-        _db.ActivityHistory.Add(
-            activityHistory
-        );
+
+        if (activityHistory.Changes != null)
+        {
+            _db.ActivityHistory.Add(
+                activityHistory
+            );
+        }
 
         await _db.SaveChangesAsync();
 
@@ -275,8 +279,6 @@ public class ObligationsController : ControllerBase
         }
 
         obligation.IsComplete = dto.IsComplete;
-
-        var activityDescription =
 
         _db.ActivityHistory.Add(
             new ActivityHistory
