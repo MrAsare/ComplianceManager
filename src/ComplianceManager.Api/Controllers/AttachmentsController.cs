@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
+using System.Net.Mail;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -69,6 +70,41 @@ public class AttachmentsController : ControllerBase
         }
 
         _db.ObligationAttachments.Remove(attachment);
+        await _db.SaveChangesAsync();
+
+        var entityId = 0;
+
+        if (attachment.ObligationId.HasValue)
+        {
+            entityId = attachment.ObligationId.Value;
+        }
+        else if (attachment.RecurringObligationId.HasValue)
+        {
+            entityId = attachment.RecurringObligationId.Value;
+        }
+
+        var changes = new List<ActivityChange>();
+        ActivityChange attachmentsChange = new()
+        {
+            PropertyName = "Attachment",
+            OldValue = attachment.OriginalFileName,
+            NewValue = ""
+        };
+        changes.Add(attachmentsChange);
+
+        _db.ActivityHistory.Add(
+            new ActivityHistory
+            {
+                OwnerId = ownerId,
+                Timestamp = DateTime.UtcNow,
+                EntityId = entityId,
+                EntityType = "Obligation",
+                Action = ActionType.Delete,
+                Description = "Attachment Removed",
+                Changes = changes
+            }
+        );
+
         await _db.SaveChangesAsync();
 
         return NoContent();

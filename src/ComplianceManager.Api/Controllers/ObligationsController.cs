@@ -287,7 +287,7 @@ public class ObligationsController : ControllerBase
                 Timestamp = DateTime.UtcNow,
                 EntityId = obligation.Id,
                 EntityType = "Obligation",
-                Action = ActionType.Complete,
+                Action = dto.IsComplete ? ActionType.Complete : ActionType.Incomplete,
                 Description = dto.IsComplete ? "Marked Complete" : "Marked Incomplete"
             }
         );

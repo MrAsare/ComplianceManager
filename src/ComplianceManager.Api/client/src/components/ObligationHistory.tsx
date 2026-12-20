@@ -30,11 +30,10 @@ function ObligationHistory({ obligationHistory }: ObligationHistoryProps) {
                         </div>
                         <div>{historyItem.changes ? "" : `${historyItem.action}`}</div>
 
-
                         {historyItem.changes && historyItem.changes.map((change, index) => (
                             <div key={`${change.propertyName}-${index}`}>
 
-                                <div >{`${change.oldValue ? "Updated" : "Added"} ${change.propertyName} ${change.oldValue} ${change.oldValue ? "=>" : ""}  ${change.newValue}`}</div>
+                                <div >{`${(change.newValue && change.oldValue) ? "Update" : change.newValue ? "Added" : "Deleted"} ${change.propertyName} ${change.oldValue} ${change.oldValue ? "=>" : ""}  ${change.newValue}`}</div>
                             </div>
                         ))}
                     </div>

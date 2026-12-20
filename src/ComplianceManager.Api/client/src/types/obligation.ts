@@ -97,6 +97,9 @@ export const ActionType = {
     Create: "Create",
     Delete: "Delete",
     Update: "Update",
+    Add: "Add",
+    Complete: "Complete",
+    Incomplete: "Incomplete"
 } as const;
 
 export const EntityType = {

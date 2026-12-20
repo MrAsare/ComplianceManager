@@ -18,6 +18,10 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
         initialValues?.isActive
     );
 
+    const [isComplete, setIsComplete] = useState(
+        initialValues?.isComplete
+    );
+
     function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
@@ -30,7 +34,8 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
             attachments: formData.getAll("attachments") as File[],
             isRecurring: isCreateRecurring,
             dueOn: formData.get("dueOn"),
-            isActive: isActive
+            isActive: isActive,
+            isComplete: isComplete,
         } as ObligationFormData;
 
         const result = obligationFormSchema.safeParse(data);
