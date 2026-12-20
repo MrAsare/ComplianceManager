@@ -4,9 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
-using ComplianceManager.Api.Util;
-using ComplianceManager.Api.Migrations;
-using Amazon.Auth.AccessControlPolicy;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
