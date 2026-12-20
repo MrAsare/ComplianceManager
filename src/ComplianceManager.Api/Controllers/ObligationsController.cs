@@ -161,9 +161,10 @@ public class ObligationsController : ControllerBase
     {
         var changes = new List<ActivityChange>();
 
-        AddChange<string>(changes, "Title", obligation.Title, updateDto.Title);
-        AddChange<DateOnly>(changes, "Due Date", obligation.DueOn, updateDto.DueOn);
-        AddChange<bool>(changes, "Is Complete", obligation.IsComplete, updateDto.IsComplete);
+        //Check if values were set - If yes, add changes. If not, use existing value since AddChange will values are unchanged
+        AddChange<string>(changes, "Title", obligation.Title, string.IsNullOrEmpty(updateDto.Title) ? obligation.Title : updateDto.Title);
+        AddChange<DateOnly>(changes, "Due Date", obligation.DueOn, updateDto.DueOn.HasValue ? updateDto.DueOn.Value : obligation.DueOn);
+        AddChange<bool>(changes, "Is Complete", obligation.IsComplete, updateDto.IsComplete.HasValue ? updateDto.IsComplete.Value : obligation.IsComplete);
 
         attachments.ForEach((attachment) =>
         {
@@ -216,9 +217,14 @@ public class ObligationsController : ControllerBase
             Changes = getChangesFromUpdate(obligationDTO, obligation, attachments)
         };
 
-        obligation.Title = obligationDTO.Title;
-        obligation.DueOn = obligationDTO.DueOn;
-        obligation.IsComplete = obligationDTO.IsComplete;
+        if (!string.IsNullOrWhiteSpace(obligationDTO.Title))
+            obligation.Title = obligationDTO.Title;
+
+        if (obligationDTO.DueOn.HasValue)
+            obligation.DueOn = obligationDTO.DueOn.Value;
+
+        if (obligationDTO.IsComplete.HasValue)
+            obligation.IsComplete = obligationDTO.IsComplete.Value;
 
         await _db.SaveChangesAsync();
 
@@ -259,26 +265,6 @@ public class ObligationsController : ControllerBase
 
         _db.Obligations.Remove(obligation);
         await _db.SaveChangesAsync();
-        return NoContent();
-    }
-
-    [HttpPatch("{id}/completion")]
-    public async Task<IActionResult> MarkAsComplete(int id, [FromBody] UpdateObligationCompletionDto dto)
-    {
-        var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
-
-        var obligation = await _db.Obligations
-            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
-            .FirstOrDefaultAsync();
-
-
-        if (obligation == null)
-        {
-            return NotFound();
-        }
-
-        obligation.IsComplete = dto.IsComplete;
 
         _db.ActivityHistory.Add(
             new ActivityHistory
@@ -287,14 +273,12 @@ public class ObligationsController : ControllerBase
                 Timestamp = DateTime.UtcNow,
                 EntityId = obligation.Id,
                 EntityType = "Obligation",
-                Action = dto.IsComplete ? ActionType.Complete : ActionType.Incomplete,
-                Description = dto.IsComplete ? "Marked Complete" : "Marked Incomplete"
+                Action = ActionType.Delete,
+                Description = "Deleted Obligation"
             }
         );
-
         await _db.SaveChangesAsync();
 
         return NoContent();
     }
-
 }

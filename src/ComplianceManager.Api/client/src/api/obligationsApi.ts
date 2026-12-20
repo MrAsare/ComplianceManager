@@ -68,14 +68,21 @@ export function createRecurringObligation(obligation: CreateRecurringObligationD
 export function updateObligation(obligation: UpdateObligationDto, id: string): Promise<Obligation> {
     const formData = new FormData();
 
-    formData.append("title", obligation.title);
-    formData.append("dueOn", obligation.dueOn);
-    formData.append("id", id)
-    formData.append("isComplete", String(obligation.isComplete))
+    if (obligation.title !== undefined)
+        formData.append("title", obligation.title);
 
-    obligation.attachments.forEach(file => {
-        formData.append("attachments", file);
-    });
+    if (obligation.dueOn !== undefined)
+        formData.append("dueOn", obligation.dueOn);
+
+    formData.append("id", id)
+
+    if (obligation.isComplete !== undefined)
+        formData.append("isComplete", String(obligation.isComplete))
+
+    if (obligation.attachments)
+        obligation.attachments.forEach(file => {
+            formData.append("attachments", file);
+        });
 
     return apiRequest<Obligation>(`${api}/${id}`, {
         method: "PUT",
@@ -113,18 +120,5 @@ export function deleteAttachment(id: string): Promise<RecurringObligation | null
     return apiRequest<RecurringObligation>(`${apiAttachments}/${id}`, {
         method: "DELETE",
     }) as Promise<RecurringObligation>;
-}
-
-
-
-export function markCompletion(id: string, isComplete: boolean): Promise<Obligation | null> {
-    console.log("Sending api request to mark as ", isComplete ? "Complete" : "Incomplete")
-    return apiRequest<Obligation>(`${api}/${id}/completion`, {
-        method: "PATCH",
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ isComplete: isComplete })
-    }) as Promise<Obligation>;
 }
 

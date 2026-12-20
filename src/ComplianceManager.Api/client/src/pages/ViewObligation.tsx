@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { deleteAttachment, deleteObligation, getHistory, getObligation, markCompletion } from '../api/obligationsApi.js'
+import { deleteAttachment, deleteObligation, getHistory, getObligation, updateObligation } from '../api/obligationsApi.js'
 import ViewSingleObligation from '../components/ViewSingleObligation.js'
 import { EntityType, type ActivityHistory, type Obligation } from '../types/obligation.js'
 
@@ -47,10 +47,9 @@ function ViewObligation() {
 
     async function handleMarkComplete(id: string, isComplete: boolean) {
         if (id != undefined) {
-            console.log("handle complete")
-
-            await markCompletion(id, isComplete)
+            await updateObligation({ isComplete: isComplete }, id)
             await load()
+
         } else {
             console.log("handle error")
             //ERROR add in later

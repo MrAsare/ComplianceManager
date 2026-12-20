@@ -44,9 +44,9 @@ export interface ObligationFilterDTO {
 }
 
 export interface UpdateObligationDto {
-    title: string;
-    dueOn: string;
-    attachments: File[];
+    title?: string;
+    dueOn?: string;
+    attachments?: File[];
     isComplete?: boolean;
     completedAt?: string;
 }
