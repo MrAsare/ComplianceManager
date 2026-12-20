@@ -2,11 +2,12 @@ namespace ComplianceManager.Api.Util;
 
 using ComplianceManager.Api.Enums;
 using ComplianceManager.Api.Models;
+using Microsoft.AspNetCore.Components;
 
 public class Util
 {
 
-    public static void AddChange<T>(
+    private static void AddChange<T>(
     List<ActivityChange> changes,
     string propertyName,
     T? oldValue,
@@ -23,8 +24,71 @@ public class Util
         });
     }
 
+    private static string getDescriptionVerb(ActionType actionType)
+    {
+        switch (actionType)
+        {
+            case ActionType.Create:
+                return "Created";
+            case ActionType.Delete:
+                return "Deleted";
+            case ActionType.Update:
+                return "Updated";
+            default:
+                return "Error";
+        }
+    }
 
-    public static List<ActivityChange>? getChangesFromUpdate(UpdateObligationDto updateDto, Obligation obligation, List<IFormFile> attachments)
+    public static ActivityHistory CreateHistoryFromAction<T>(T obligation, ActionType action)
+    where T : ITrackableEntity
+    {
+        var activityHistory = new ActivityHistory()
+        {
+            OwnerId = obligation.OwnerId,
+            Timestamp = DateTime.UtcNow,
+            EntityId = obligation.Id,
+            EntityType = typeof(T).Name,
+            Action = action,
+            Description = $"${getDescriptionVerb(action)} {typeof(T).Name}"
+        };
+
+        return activityHistory;
+    }
+
+    public static ActivityHistory CreateHistoryFromUpdated<T>(T obligation, List<ActivityChange>? changes)
+    where T : ITrackableEntity
+    {
+        var activityHistory = new ActivityHistory
+        {
+            OwnerId = obligation.OwnerId,
+            Timestamp = DateTime.UtcNow,
+            EntityId = obligation.Id,
+            EntityType = typeof(T).Name,
+            Action = ActionType.Update,
+            Description = $"Updated {typeof(T).Name}",
+            Changes = changes ?? []
+        };
+        return activityHistory;
+    }
+
+    // public static ActivityHistory CreateHistoryFromDeleted<T>(T obligation)
+    //     where T : ITrackableEntity
+    // {
+    //     var activityHistory = new ActivityHistory()
+    //     {
+    //         OwnerId = obligation.OwnerId,
+    //         Timestamp = DateTime.UtcNow,
+    //         EntityId = obligation.Id,
+    //         EntityType = typeof(T).Name,
+    //         Action = ActionType.Update,
+    //         Description = $"Updated {typeof(T).Name}"
+    //     };
+
+    //     return activityHistory;
+    // }
+
+
+    public static List<ActivityChange>? GetChangesFromUpdate(UpdateObligationDto updateDto, Obligation obligation, List<IFormFile> attachments)
     {
         var changes = new List<ActivityChange>();
 
@@ -48,7 +112,7 @@ public class Util
         return changes.Any() ? changes : null;
     }
 
-    public static List<ActivityChange>? getChangesFromUpdate(UpdateRecurringObligationDTO updateDto, RecurringObligation obligation, List<IFormFile> attachments)
+    public static List<ActivityChange>? GetChangesFromUpdate(UpdateRecurringObligationDTO updateDto, RecurringObligation obligation, List<IFormFile> attachments)
     {
         var changes = new List<ActivityChange>();
 

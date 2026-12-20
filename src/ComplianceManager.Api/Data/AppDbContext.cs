@@ -38,14 +38,10 @@ public class AppDbContext : DbContext
             .OnDelete(DeleteBehavior.NoAction);
 
         modelBuilder.Entity<ActivityHistory>()
-            .Property(x => x.Changes)
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
-                v => JsonSerializer.Deserialize<List<ActivityChange>>(
-                    v,
-                    (JsonSerializerOptions?)null
-                ) ?? new List<ActivityChange>()
-            );
+            .OwnsMany(a => a.Changes, changes =>
+            {
+                changes.ToJson();
+            });
 
     }
 

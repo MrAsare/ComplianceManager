@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
 using ComplianceManager.Api.Util;
+using ComplianceManager.Api.Migrations;
+using Amazon.Auth.AccessControlPolicy;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -34,6 +36,8 @@ public class ObligationsController : ControllerBase
 
         var query = _db.Obligations
             .Where(obligation => obligation.OwnerId == ownerId);
+
+
 
         if (searchParams is not null)
         {
@@ -98,20 +102,11 @@ public class ObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligation = new Obligation
-        {
-            Title = obligationDTO.Title,
-            DueOn = obligationDTO.DueOn,
-            OwnerId = ownerId,
-        };
-
+        var obligation = new Obligation(obligationDTO, ownerId);
         _db.Obligations.Add(obligation);
-
         await _db.SaveChangesAsync();
 
-
         var result = await _attachmentService.UploadAttachmentsToS3AndDB(false, obligation.Id, attachments);
-
         await _db.SaveChangesAsync();
 
         if (!result.Success)
@@ -121,17 +116,8 @@ public class ObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
-        _db.ActivityHistory.Add(
-            new ActivityHistory
-            {
-                OwnerId = ownerId,
-                Timestamp = DateTime.UtcNow,
-                EntityId = obligation.Id,
-                EntityType = "Obligation",
-                Action = ActionType.Create,
-                Description = "Created Obligation"
-            }
-        );
+        var activityHistory = Util.Util.CreateHistoryFromAction(obligation, ActionType.Create);
+        _db.ActivityHistory.Add(activityHistory);
         await _db.SaveChangesAsync();
 
         return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
@@ -163,27 +149,9 @@ public class ObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
-        ActivityHistory activityHistory = new ActivityHistory
-        {
-            OwnerId = ownerId,
-            Timestamp = DateTime.UtcNow,
-            EntityId = obligation.Id,
-            EntityType = "Obligation",
-            Action = ActionType.Update,
-            Description = "Updated Obligation",
-            Changes = Util.Util.getChangesFromUpdate(obligationDTO, obligation, attachments)
-        };
-
-        if (!string.IsNullOrWhiteSpace(obligationDTO.Title))
-            obligation.Title = obligationDTO.Title;
-
-        if (obligationDTO.DueOn.HasValue)
-            obligation.DueOn = obligationDTO.DueOn.Value;
-
-        if (obligationDTO.IsComplete.HasValue)
-            obligation.IsComplete = obligationDTO.IsComplete.Value;
-
-        await _db.SaveChangesAsync();
+        var changes = Util.Util.GetChangesFromUpdate(obligationDTO, obligation, attachments);
+        ActivityHistory activityHistory = Util.Util.CreateHistoryFromUpdated(obligation, changes);
+        obligation.ApplyUpdatesMutate(obligationDTO);
 
         if (activityHistory.Changes != null)
         {
@@ -220,20 +188,9 @@ public class ObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
+        var activityHistory = Util.Util.CreateHistoryFromAction(obligation, ActionType.Delete);
+        _db.ActivityHistory.Add(activityHistory);
         _db.Obligations.Remove(obligation);
-        await _db.SaveChangesAsync();
-
-        _db.ActivityHistory.Add(
-            new ActivityHistory
-            {
-                OwnerId = ownerId,
-                Timestamp = DateTime.UtcNow,
-                EntityId = obligation.Id,
-                EntityType = "Obligation",
-                Action = ActionType.Delete,
-                Description = "Deleted Obligation"
-            }
-        );
         await _db.SaveChangesAsync();
 
         return NoContent();
