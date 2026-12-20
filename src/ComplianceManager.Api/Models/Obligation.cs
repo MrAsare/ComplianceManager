@@ -1,11 +1,37 @@
 namespace ComplianceManager.Api.Models;
-public class Obligation
+public class Obligation : ITrackableEntity
 {
-    public string OwnerId { get; set; } = "";
+    public Obligation() { }
+
+    public Obligation(CreateObligationDto obligationDto, string ownerId)
+    {
+        Title = obligationDto.Title;
+        DueOn = obligationDto.DueOn;
+        OwnerId = ownerId;
+    }
+
+    public Obligation(CreateRecurringObligationDTO obligationDto, string ownerId, int RecurringId)
+    {
+        Title = obligationDto.Title;
+        DueOn = obligationDto.DueOn;
+        OwnerId = ownerId;
+        RecurringObligationId = RecurringId;
+    }
+
+    public Obligation(RecurringObligation obligation)
+    {
+        Title = obligation.Title;
+        DueOn = obligation.DueOn;
+        OwnerId = obligation.OwnerId;
+        RecurringObligationId = obligation.Id;
+        IsComplete = false;
+    }
+
+    public string OwnerId { get; set; }
     public int Id { get; set; }
-    public string Title { get; set; } = "";
+    public string Title { get; set; }
     public DateOnly DueOn { get; set; }
-    public bool IsComplete { get; set; } = false;
+    public bool IsComplete { get; set; }
 
     public ICollection<ObligationAttachment> Attachments { get; set; }
     = new List<ObligationAttachment>();

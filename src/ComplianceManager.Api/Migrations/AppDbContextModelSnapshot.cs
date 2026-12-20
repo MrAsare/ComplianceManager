@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219214308_RemovedDefaultValueActivityHistoryChanges";
+    public override string LastMigrationId => "20261220172543_addedActivityChangeToJson";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -37,9 +37,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("Action")
                     .HasColumnType("int");
-
-                b.Property<string>("Changes")
-                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Description")
                     .IsRequired()
@@ -155,6 +152,37 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("RecurringObligations");
+            });
+
+        modelBuilder.Entity("ActivityHistory", b =>
+            {
+                b.OwnsMany("ActivityChange", "Changes", b1 =>
+                    {
+                        b1.Property<int>("ActivityHistoryId");
+
+                        b1.Property<int>("__synthesizedOrdinal")
+                            .ValueGeneratedOnAddOrUpdate();
+
+                        b1.Property<string>("NewValue");
+
+                        b1.Property<string>("OldValue");
+
+                        b1.Property<string>("PropertyName")
+                            .IsRequired();
+
+                        b1.HasKey("ActivityHistoryId", "__synthesizedOrdinal");
+
+                        b1.ToTable("ActivityHistory");
+
+                        b1
+                            .ToJson("Changes")
+                            .HasColumnType("nvarchar(max)");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ActivityHistoryId");
+                    });
+
+                b.Navigation("Changes");
             });
 
         modelBuilder.Entity("ComplianceManager.Api.Models.Obligation", b =>

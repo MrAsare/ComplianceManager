@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
 using ComplianceManager.Api.Util;
+using ComplianceManager.Api.Migrations;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -34,6 +35,8 @@ public class ObligationsController : ControllerBase
 
         var query = _db.Obligations
             .Where(obligation => obligation.OwnerId == ownerId);
+
+
 
         if (searchParams is not null)
         {
@@ -98,20 +101,11 @@ public class ObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligation = new Obligation
-        {
-            Title = obligationDTO.Title,
-            DueOn = obligationDTO.DueOn,
-            OwnerId = ownerId,
-        };
-
+        var obligation = new Obligation(obligationDTO, ownerId);
         _db.Obligations.Add(obligation);
-
         await _db.SaveChangesAsync();
 
-
         var result = await _attachmentService.UploadAttachmentsToS3AndDB(false, obligation.Id, attachments);
-
         await _db.SaveChangesAsync();
 
         if (!result.Success)
@@ -163,16 +157,8 @@ public class ObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
-        ActivityHistory activityHistory = new ActivityHistory
-        {
-            OwnerId = ownerId,
-            Timestamp = DateTime.UtcNow,
-            EntityId = obligation.Id,
-            EntityType = "Obligation",
-            Action = ActionType.Update,
-            Description = "Updated Obligation",
-            Changes = Util.Util.getChangesFromUpdate(obligationDTO, obligation, attachments)
-        };
+        var changes = Util.Util.getChangesFromUpdate(obligationDTO, obligation, attachments);
+        ActivityHistory activityHistory = Util.Util.createHistoryFromUpdated(obligation, changes);
 
         if (!string.IsNullOrWhiteSpace(obligationDTO.Title))
             obligation.Title = obligationDTO.Title;

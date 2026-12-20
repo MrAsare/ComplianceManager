@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 
 namespace ComplianceManager.Api.Tests;
 
@@ -63,37 +64,58 @@ public class ObligationsControllerTests : IAsyncLifetime
     }
 
 
-    private static Obligation CreateUser1Obligation() => new()
+    private static Obligation CreateUser1Obligation()
     {
-        Title = "User 1 obligation",
-        DueOn = DateOnly.FromDateTime(DateTime.Today),
-        OwnerId = user1ID,
-        IsComplete = true,
-    };
-    private static Obligation CreateUser2Obligation() => new()
-    {
-        Title = "User 2 obligation",
-        DueOn = DateOnly.FromDateTime(DateTime.Today),
-        OwnerId = user2ID,
-        IsComplete = true,
-    };
 
-    private static RecurringObligation CreateUser1RecurringObligation() => new()
+        var createObligationDto = new CreateObligationDto
+        {
+            Title = "User 1 obligation",
+            DueOn = DateOnly.FromDateTime(DateTime.Today)
+        };
+
+        return new Obligation(createObligationDto, user1ID);
+
+    }
+    private static Obligation CreateUser2Obligation()
     {
-        Title = "User 1 obligation recurring",
-        DueOn = DateOnly.FromDateTime(DateTime.Today),
-        OwnerId = user1ID,
-        RecurrenceFrequency = RecurrenceFrequency.Monthly,
-        IsActive = false
-    };
-    private static RecurringObligation CreateUser2RecurringObligation() => new()
+        var createDto = new CreateObligationDto
+        {
+            Title = "User 2 obligation",
+            DueOn = DateOnly.FromDateTime(DateTime.Today)
+        };
+
+        return new Obligation(createDto, user2ID);
+    }
+
+    private static RecurringObligation CreateUser1RecurringObligation()
     {
-        Title = "User 2 obligation recurring",
-        DueOn = DateOnly.FromDateTime(DateTime.Today),
-        OwnerId = user2ID,
-        RecurrenceFrequency = RecurrenceFrequency.Quarterly,
-        IsActive = true
-    };
+
+        var createDto = new CreateRecurringObligationDTO
+        {
+            Title = "User 1 obligation recurring",
+            DueOn = DateOnly.FromDateTime(DateTime.Today),
+            RecurrenceFrequency = RecurrenceFrequency.Monthly,
+        };
+
+        var recurring = new RecurringObligation(createDto, user1ID);
+        recurring.IsActive = false;
+
+        return recurring;
+    }
+    private static RecurringObligation CreateUser2RecurringObligation()
+    {
+        var createDto = new CreateRecurringObligationDTO
+        {
+            Title = "User 2 obligation recurring",
+            DueOn = DateOnly.FromDateTime(DateTime.Today),
+            RecurrenceFrequency = RecurrenceFrequency.Quarterly,
+        };
+
+        var recurring = new RecurringObligation(createDto, user2ID);
+        recurring.IsActive = true;
+
+        return recurring;
+    }
 
     private ObligationsController CreateAuthenticatedUserForObligations(AppDbContext db, string userId, bool includeObjectId = true)
     {

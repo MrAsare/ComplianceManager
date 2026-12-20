@@ -2,6 +2,7 @@ namespace ComplianceManager.Api.Util;
 
 using ComplianceManager.Api.Enums;
 using ComplianceManager.Api.Models;
+using Microsoft.AspNetCore.Components;
 
 public class Util
 {
@@ -21,6 +22,38 @@ public class Util
             OldValue = oldValue?.ToString(),
             NewValue = newValue?.ToString()
         });
+    }
+
+    public static ActivityHistory createHistoryFromCreated<T>(T obligation)
+    where T : ITrackableEntity
+    {
+        var activityHistory = new ActivityHistory()
+        {
+            OwnerId = obligation.OwnerId,
+            Timestamp = DateTime.UtcNow,
+            EntityId = obligation.Id,
+            EntityType = typeof(T).Name,
+            Action = ActionType.Create,
+            Description = $"Created {typeof(T).Name}"
+        };
+
+        return activityHistory;
+    }
+
+    public static ActivityHistory createHistoryFromUpdated<T>(T obligation, List<ActivityChange>? changes)
+    where T : ITrackableEntity
+    {
+        var activityHistory = new ActivityHistory
+        {
+            OwnerId = obligation.OwnerId,
+            Timestamp = DateTime.UtcNow,
+            EntityId = obligation.Id,
+            EntityType = typeof(T).Name,
+            Action = ActionType.Update,
+            Description = $"Updated {typeof(T).Name}",
+            Changes = changes ?? []
+        };
+        return activityHistory;
     }
 
 

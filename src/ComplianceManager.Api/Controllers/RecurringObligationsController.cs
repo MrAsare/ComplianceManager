@@ -91,21 +91,15 @@ public class RecurringObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var recurringObligation = new RecurringObligation
-        {
-            Title = obligationDTO.Title,
-            DueOn = obligationDTO.DueOn,
-            OwnerId = ownerId,
-            RecurrenceFrequency = obligationDTO.RecurrenceFrequency,
-        };
+        var recurringObligation = new RecurringObligation(
+            obligationDTO,
+            ownerId
+        );
 
         _db.RecurringObligations.Add(recurringObligation);
-
         await _db.SaveChangesAsync();
 
         var result = await _attachmentService.UploadAttachmentsToS3AndDB(true, recurringObligation.Id, attachments);
-
-        await _db.SaveChangesAsync();
 
         if (!result.Success)
         {
@@ -114,43 +108,9 @@ public class RecurringObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
-        var obligation = new Obligation
-        {
-            Title = obligationDTO.Title,
-            DueOn = obligationDTO.DueOn,
-            OwnerId = ownerId,
-            RecurringObligationId = recurringObligation.Id,
-        };
-
-        _db.Obligations.Add(obligation);
+        _db.Obligations.Add(new Obligation(recurringObligation));
+        _db.ActivityHistory.Add(Util.Util.createHistoryFromCreated(recurringObligation));
         await _db.SaveChangesAsync();
-
-        _db.ActivityHistory.Add(
-            new ActivityHistory
-            {
-                OwnerId = ownerId,
-                Timestamp = DateTime.UtcNow,
-                EntityId = recurringObligation.Id,
-                EntityType = "RecurringObligation",
-                Action = ActionType.Create,
-                Description = "Created Recurring Obligation"
-            }
-        );
-        await _db.SaveChangesAsync();
-
-        _db.ActivityHistory.Add(
-            new ActivityHistory
-            {
-                OwnerId = ownerId,
-                Timestamp = DateTime.UtcNow,
-                EntityId = obligation.Id,
-                EntityType = "Obligation",
-                Action = ActionType.Create,
-                Description = "Created Obligation"
-            }
-        );
-        await _db.SaveChangesAsync();
-
 
         return CreatedAtAction(nameof(GetById), new { id = recurringObligation.Id }, recurringObligation);
     }
@@ -172,7 +132,6 @@ public class RecurringObligationsController : ControllerBase
         }
 
         var result = await _attachmentService.UploadAttachmentsToS3AndDB(true, recurringObligation.Id, attachments);
-
         await _db.SaveChangesAsync();
 
         if (!result.Success)
@@ -180,16 +139,8 @@ public class RecurringObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
-        ActivityHistory activityHistory = new ActivityHistory
-        {
-            OwnerId = ownerId,
-            Timestamp = DateTime.UtcNow,
-            EntityId = recurringObligation.Id,
-            EntityType = "RecurringObligation",
-            Action = ActionType.Update,
-            Description = "Updated Recurring",
-            Changes = Util.Util.getChangesFromUpdate(obligationDTO, recurringObligation, attachments)
-        };
+        var changes = Util.Util.getChangesFromUpdate(obligationDTO, recurringObligation, attachments);
+        var activityHistory = Util.Util.createHistoryFromUpdated(recurringObligation, changes);
 
         if (!string.IsNullOrWhiteSpace(obligationDTO.Title))
             recurringObligation.Title = obligationDTO.Title;
@@ -209,6 +160,7 @@ public class RecurringObligationsController : ControllerBase
                 activityHistory
             );
         }
+
 
         await _db.SaveChangesAsync();
 
@@ -243,25 +195,5 @@ public class RecurringObligationsController : ControllerBase
         return NoContent();
 
     }
-
-    // [HttpPatch("{id}/completion")]
-    // public async Task<IActionResult> MarkAsComplete(int id, [FromBody] UpdateObligationCompletionDto dto){
-    //     var ownerId  = User.GetObjectId();
-    //     if (ownerId is null) return Unauthorized();
-
-    //     var obligation = await _db.Obligations
-    //         .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
-    //         .FirstOrDefaultAsync();
-
-
-    //     if(obligation == null){
-    //         return NotFound();
-    //     }
-
-    //     obligation.IsComplete = dto.IsComplete;
-    //     await _db.SaveChangesAsync();
-
-    //     return NoContent();
-    // }
 
 }
