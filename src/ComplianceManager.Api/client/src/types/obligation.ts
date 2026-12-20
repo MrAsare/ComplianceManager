@@ -52,11 +52,6 @@ export interface UpdateObligationDto {
 }
 
 
-
-export interface UpdateObligtationCompleteDto {
-    isComplete: boolean
-}
-
 export interface ObligationFormData {
     title: string;
     dueOn: string;

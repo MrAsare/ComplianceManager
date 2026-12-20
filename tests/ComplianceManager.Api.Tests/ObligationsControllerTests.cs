@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text;
 using ComplianceManager.Api.Controllers;
@@ -598,13 +599,13 @@ public class ObligationsControllerTests : IAsyncLifetime
 
         var controller = CreateAuthenticatedUserForObligations(_db, user1ID);
 
-        UpdateObligationCompletionDto updateDto = new UpdateObligationCompletionDto();
+        UpdateObligationDto updateDto = new UpdateObligationDto();
         updateDto.IsComplete = true;
 
         _db.Obligations.Add(user1Obligation);
         await _db.SaveChangesAsync();
 
-        var patchObligation = await controller.MarkAsComplete(user1Obligation.Id, updateDto);
+        var patchObligation = await controller.Update(user1Obligation.Id, updateDto, []);
 
         Assert.IsType<NoContentResult>(patchObligation);
 

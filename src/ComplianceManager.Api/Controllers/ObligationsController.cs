@@ -196,8 +196,6 @@ public class ObligationsController : ControllerBase
             return NotFound();
         }
 
-
-
         var result = await _attachmentService.UploadAttachmentsToS3AndDB(false, obligation.Id, attachments);
         await _db.SaveChangesAsync();
 
