@@ -73,14 +73,17 @@ public class AttachmentsController : ControllerBase
         await _db.SaveChangesAsync();
 
         var entityId = 0;
+        var entityType = "";
 
         if (attachment.ObligationId.HasValue)
         {
             entityId = attachment.ObligationId.Value;
+            entityType = "Obligation";
         }
         else if (attachment.RecurringObligationId.HasValue)
         {
             entityId = attachment.RecurringObligationId.Value;
+            entityType = "RecurringObligation";
         }
 
         var changes = new List<ActivityChange>();
@@ -98,7 +101,7 @@ public class AttachmentsController : ControllerBase
                 OwnerId = ownerId,
                 Timestamp = DateTime.UtcNow,
                 EntityId = entityId,
-                EntityType = "Obligation",
+                EntityType = entityType,
                 Action = ActionType.Delete,
                 Description = "Attachment Removed",
                 Changes = changes

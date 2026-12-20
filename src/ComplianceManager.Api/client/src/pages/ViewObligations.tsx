@@ -106,7 +106,7 @@ function ViewObligations() {
                                 setSearchParam("")
                                 setCompletionValue("")
                                 setHasAttachments("")
-                                setHasOverdueValue("    ")
+                                setHasOverdueValue("")
                                 setTempFilterParams(params)
                                 setFinalQueryParams(params)
                             }
@@ -119,7 +119,7 @@ function ViewObligations() {
                             </button>
                         </div>
                     </FilterBar>
-                    <ObligationList onUpdateFilters={(urlSearchParams) => setFinalQueryParams(urlSearchParams)} obligations={obligations} />
+                    <ObligationList obligations={obligations} />
                 </div>
             }
         </main>

@@ -70,7 +70,8 @@ function EditObligation() {
                 title: obligation.title,
                 recurrenceFrequency: obligation.recurrenceFrequency,
                 attachments: obligation.attachments,
-                isActive: obligation.isActive ?? true
+                isActive: obligation.isActive ?? true,
+                dueOn: obligation.dueOn
             }
 
             await updateRecurringObligation(updateDto, id);

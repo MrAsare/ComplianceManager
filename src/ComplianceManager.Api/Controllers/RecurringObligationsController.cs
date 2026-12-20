@@ -125,6 +125,33 @@ public class RecurringObligationsController : ControllerBase
         _db.Obligations.Add(obligation);
         await _db.SaveChangesAsync();
 
+        _db.ActivityHistory.Add(
+            new ActivityHistory
+            {
+                OwnerId = ownerId,
+                Timestamp = DateTime.UtcNow,
+                EntityId = recurringObligation.Id,
+                EntityType = "RecurringObligation",
+                Action = ActionType.Create,
+                Description = "Created Recurring Obligation"
+            }
+        );
+        await _db.SaveChangesAsync();
+
+        _db.ActivityHistory.Add(
+            new ActivityHistory
+            {
+                OwnerId = ownerId,
+                Timestamp = DateTime.UtcNow,
+                EntityId = obligation.Id,
+                EntityType = "Obligation",
+                Action = ActionType.Create,
+                Description = "Created Obligation"
+            }
+        );
+        await _db.SaveChangesAsync();
+
+
         return CreatedAtAction(nameof(GetById), new { id = recurringObligation.Id }, recurringObligation);
     }
 
@@ -153,9 +180,35 @@ public class RecurringObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
-        recurringObligation.Title = obligationDTO.Title;
-        recurringObligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency;
-        recurringObligation.IsActive = obligationDTO.IsActive;
+        ActivityHistory activityHistory = new ActivityHistory
+        {
+            OwnerId = ownerId,
+            Timestamp = DateTime.UtcNow,
+            EntityId = recurringObligation.Id,
+            EntityType = "RecurringObligation",
+            Action = ActionType.Update,
+            Description = "Updated Recurring",
+            Changes = Util.Util.getChangesFromUpdate(obligationDTO, recurringObligation, attachments)
+        };
+
+        if (!string.IsNullOrWhiteSpace(obligationDTO.Title))
+            recurringObligation.Title = obligationDTO.Title;
+
+        if (obligationDTO.DueOn.HasValue)
+            recurringObligation.DueOn = obligationDTO.DueOn.Value;
+
+        if (obligationDTO.IsActive.HasValue)
+            recurringObligation.IsActive = obligationDTO.IsActive.Value;
+
+        if (obligationDTO.RecurrenceFrequency.HasValue)
+            recurringObligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency.Value;
+
+        if (activityHistory.Changes != null)
+        {
+            _db.ActivityHistory.Add(
+                activityHistory
+            );
+        }
 
         await _db.SaveChangesAsync();
 

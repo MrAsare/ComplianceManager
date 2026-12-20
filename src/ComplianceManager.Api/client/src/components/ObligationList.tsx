@@ -3,9 +3,8 @@ import type { Obligation } from '../types/obligation.js';
 
 interface ObligationListProps {
     obligations: Obligation[]
-    onUpdateFilters: (obligationFilter: URLSearchParams) => void
 }
-function ObligationList({ obligations, onUpdateFilters }: ObligationListProps) {
+function ObligationList({ obligations }: ObligationListProps) {
     const navigate = useNavigate();
 
     return (

@@ -9,7 +9,7 @@ public class RecurringObligation
     public DateOnly DueOn { get; set; }
     public RecurrenceFrequency RecurrenceFrequency { get; set; }
 
-    public bool IsActive { get; set; }
+    public bool IsActive { get; set; } = true;
 
     public ICollection<Obligation> Obligations { get; set; }
     = new List<Obligation>();

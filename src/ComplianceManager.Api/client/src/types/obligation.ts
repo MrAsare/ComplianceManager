@@ -73,9 +73,10 @@ export interface CreateRecurringObligationDto {
 }
 
 export interface UpdateRecurringObligationDto {
-    title: string;
-    recurrenceFrequency: RecurrenceFrequency;
-    attachments: File[];
+    title?: string;
+    recurrenceFrequency?: RecurrenceFrequency;
+    dueOn?: string;
+    attachments?: File[];
 
     isActive?: boolean;
 }

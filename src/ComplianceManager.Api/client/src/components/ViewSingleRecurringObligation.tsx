@@ -1,16 +1,17 @@
 import { useNavigate } from 'react-router';
-import type { RecurringObligation } from '../types/obligation.js';
+import type { ActivityHistory, RecurringObligation } from '../types/obligation.js';
 import AttachmentsList from './AttachmentsList.js';
+import ObligationHistory from './ObligationHistory.js';
 import ObligationList from './ObligationList.js';
 
 interface ObligationListProps {
     obligation: RecurringObligation
+    obligationHistory?: ActivityHistory[]
     onDeleteObligation: () => void
-    onUpdateFilters: (obligationFilter: URLSearchParams) => void
     onDeleteAttachment: (id: number) => void
 }
 
-function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdateFilters, onDeleteAttachment }: ObligationListProps) {
+function ViewSingleRecurringObligation({ obligation, obligationHistory, onDeleteObligation, onDeleteAttachment }: ObligationListProps) {
     const navigate = useNavigate();
 
     if (obligation === undefined) {
@@ -46,7 +47,7 @@ function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdat
                 }
 
                 <div className='flex mx-auto gap-2'>
-                    <button className='btn btn-lg btn-ghost btn-primary max-w-xl' onClick={() => navigate(`/obligations/${obligation.id}/edit`)}>
+                    <button className='btn btn-lg btn-ghost btn-primary max-w-xl' onClick={() => navigate(`/recurringobligations/${obligation.id}/edit`)}>
                         Edit
                     </button>
                     <button className='btn btn-lg btn-ghost btn-error max-w-xl' onClick={() => onDeleteObligation()}>
@@ -55,7 +56,11 @@ function ViewSingleRecurringObligation({ obligation, onDeleteObligation, onUpdat
                 </div>
 
                 {obligation.obligations &&
-                    <ObligationList onUpdateFilters={onUpdateFilters} obligations={obligation.obligations} />
+                    <ObligationList obligations={obligation.obligations} />
+                }
+
+                {obligationHistory &&
+                    <ObligationHistory obligationHistory={obligationHistory} />
                 }
             </div>
         </main>

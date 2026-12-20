@@ -93,10 +93,24 @@ export function updateObligation(obligation: UpdateObligationDto, id: string): P
 export function updateRecurringObligation(obligation: UpdateRecurringObligationDto, id: string): Promise<RecurringObligation> {
     const formData = new FormData();
 
-    formData.append("title", obligation.title);
-    formData.append("recurrenceFrequency", obligation.recurrenceFrequency);
-    formData.append("isActive", String(obligation.isActive));
+    if (obligation.title !== undefined)
+        formData.append("title", obligation.title);
+
+    if (obligation.recurrenceFrequency !== undefined)
+        formData.append("recurrenceFrequency", obligation.recurrenceFrequency);
+
+    if (obligation.isActive !== undefined)
+        formData.append("isActive", String(obligation.isActive));
+
+    if (obligation.dueOn !== undefined)
+        formData.append("dueOn", obligation.dueOn)
+
     formData.append("id", id)
+
+    if (obligation.attachments)
+        obligation.attachments.forEach(file => {
+            formData.append("attachments", file);
+        });
 
     return apiRequest<RecurringObligation>(`${apiRecurring}/${id}`, {
         method: "PUT",

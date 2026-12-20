@@ -1,22 +1,26 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { deleteAttachment, deleteRecurringObligation, getRecurringObligation } from '../api/obligationsApi.js'
+import { useNavigate, useParams } from 'react-router'
+import { deleteAttachment, deleteRecurringObligation, getHistory, getRecurringObligation } from '../api/obligationsApi.js'
 import ViewSingleRecurringObligation from '../components/ViewSingleRecurringObligation.js'
-import type { RecurringObligation } from '../types/obligation.js'
+import { EntityType, type ActivityHistory, type RecurringObligation } from '../types/obligation.js'
 
 
 function ViewRecurringObligation() {
     const [obligation, setObligation] = useState<RecurringObligation>()
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [activityHistory, setActivityHistory] = useState<ActivityHistory[]>()
     const { id } = useParams();
     const navigate = useNavigate()
 
     async function load() {
-        const response = await getRecurringObligation(id)
-        if (!response) {
-            throw new Error("No obligations returned");
+        if (id) {
+            const response = await getRecurringObligation(id)
+            const responseHistory = await getHistory({ entityType: EntityType.RecurringObligation, entityId: id });
+            if (!response) {
+                throw new Error("No obligations returned");
+            }
+            setObligation(response)
+            setActivityHistory(responseHistory)
         }
-        setObligation(response)
     }
 
     async function handleDeleteRecurring() {
@@ -47,8 +51,8 @@ function ViewRecurringObligation() {
             {obligation &&
                 <ViewSingleRecurringObligation
                     obligation={obligation}
+                    obligationHistory={activityHistory}
                     onDeleteObligation={() => handleDeleteRecurring()}
-                    onUpdateFilters={(urlSearchParams) => setSearchParams(urlSearchParams)}
                     onDeleteAttachment={(id: number) => handleDeleteAttachment(String(id))}
                 />
             }

@@ -4,9 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
-using System;
-using System.Net.Http.Headers;
-using Amazon.Auth.AccessControlPolicy;
+using ComplianceManager.Api.Util;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -139,46 +137,7 @@ public class ObligationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = obligation.Id }, obligation);
     }
 
-    private static void AddChange<T>(
-    List<ActivityChange> changes,
-    string propertyName,
-    T? oldValue,
-    T? newValue)
-    {
-        if (EqualityComparer<T>.Default.Equals(oldValue, newValue))
-            return;
 
-        changes.Add(new ActivityChange
-        {
-            PropertyName = propertyName,
-            OldValue = oldValue?.ToString(),
-            NewValue = newValue?.ToString()
-        });
-    }
-
-
-    private List<ActivityChange>? getChangesFromUpdate(UpdateObligationDto updateDto, Obligation obligation, List<IFormFile> attachments)
-    {
-        var changes = new List<ActivityChange>();
-
-        //Check if values were set - If yes, add changes. If not, use existing value since AddChange will values are unchanged
-        AddChange<string>(changes, "Title", obligation.Title, string.IsNullOrEmpty(updateDto.Title) ? obligation.Title : updateDto.Title);
-        AddChange<DateOnly>(changes, "Due Date", obligation.DueOn, updateDto.DueOn.HasValue ? updateDto.DueOn.Value : obligation.DueOn);
-        AddChange<bool>(changes, "Is Complete", obligation.IsComplete, updateDto.IsComplete.HasValue ? updateDto.IsComplete.Value : obligation.IsComplete);
-
-        attachments.ForEach((attachment) =>
-        {
-            ActivityChange attachmentsChange = new()
-            {
-                PropertyName = "Attachment",
-                OldValue = "",
-                NewValue = attachment.FileName
-            };
-            changes.Add(attachmentsChange);
-        });
-
-        return changes.Any() ? changes : null;
-    }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromForm] UpdateObligationDto obligationDTO, [FromForm] List<IFormFile> attachments)
@@ -212,7 +171,7 @@ public class ObligationsController : ControllerBase
             EntityType = "Obligation",
             Action = ActionType.Update,
             Description = "Updated Obligation",
-            Changes = getChangesFromUpdate(obligationDTO, obligation, attachments)
+            Changes = Util.Util.getChangesFromUpdate(obligationDTO, obligation, attachments)
         };
 
         if (!string.IsNullOrWhiteSpace(obligationDTO.Title))
