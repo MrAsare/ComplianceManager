@@ -48,6 +48,14 @@ public class ObligationQueryBuilder : QueryBuilder<Obligation>
         {
             _query = _query.Where(o => dueFrom <= o.DueOn && o.DueOn <= dueTo);
         }
+        else if (dueFrom.HasValue)
+        {
+            _query = _query.Where(o => dueFrom <= o.DueOn);
+        }
+        else if (dueTo.HasValue)
+        {
+            _query = _query.Where(o => o.DueOn <= dueTo);
+        }
         return this;
     }
 

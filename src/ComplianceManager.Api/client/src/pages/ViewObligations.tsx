@@ -14,7 +14,8 @@ function ViewObligations() {
     const [completionValue, setCompletionValue] = useState<string>()
     const [hasAttachments, setHasAttachments] = useState<string>()
     const [overdueValue, setHasOverdueValue] = useState<string>()
-
+    const [duefromDate, setDueFromDate] = useState<string>()
+    const [dueToDate, setDueToDate] = useState<string>()
 
     async function load() {
         const response = await getObligations(finalQueryParams.toString())
@@ -100,6 +101,29 @@ function ViewObligations() {
                             } />
                         </label>
 
+                        <input type='date' value={duefromDate ?? ""} onChange={(e) => {
+                            const params = new URLSearchParams(tempFilterParams);
+
+                            if (e.target.value) {
+                                params.set("dueFrom", e.target.value)
+                                setDueFromDate(e.target.value)
+                            }
+                            setTempFilterParams(params);
+                        }
+                        } />
+                        <input type='date' value={dueToDate ?? ""} onChange={(e) => {
+                            const params = new URLSearchParams(tempFilterParams);
+
+                            if (e.target.value) {
+                                params.set("dueTo", e.target.value)
+                                setDueToDate(e.target.value)
+                            }
+                            setTempFilterParams(params);
+                        }
+                        } />
+
+
+
                         <div className='flex gap-2 ml-auto'>
                             <button onClick={() => {
                                 const params = new URLSearchParams();
@@ -107,6 +131,8 @@ function ViewObligations() {
                                 setCompletionValue("")
                                 setHasAttachments("")
                                 setHasOverdueValue("")
+                                setDueFromDate("")
+                                setDueToDate("")
                                 setTempFilterParams(params)
                                 setFinalQueryParams(params)
                             }
@@ -117,6 +143,7 @@ function ViewObligations() {
                             }
                             } className='btn btn-info rounded-xl'>Search
                             </button>
+
                         </div>
                     </FilterBar>
                     <ObligationList obligations={obligations} />

@@ -8,12 +8,13 @@ import { RecurrenceFrequencies, RecurringObligation } from "../types/obligation"
 function ViewRecurringObligations() {
     const [recurringObligations, setRecurringObligations] = useState<RecurringObligation[]>([])
     const [searchParams, setSearchParams] = useSearchParams();
-
     const [tempFilterParams, setTempFilterParams] = useState<URLSearchParams>(new URLSearchParams())
     const [searchParam, setSearchParam] = useState<string>()
     const [activeValue, setActiveValue] = useState<string>()
     const [frequencyValue, setFrequencyValue] = useState<string>()
     const [hasAttachments, setHasAttachments] = useState<string>()
+    const [duefromDate, setDueFromDate] = useState<string>()
+    const [dueToDate, setDueToDate] = useState<string>()
 
     async function loadRecurring() {
         const response = await getRecurringObligations(searchParams.toString())
@@ -104,6 +105,28 @@ function ViewRecurringObligations() {
                             } />
                         </label>
 
+                        <input type='date' value={duefromDate ?? ""} onChange={(e) => {
+                            const params = new URLSearchParams(tempFilterParams);
+
+                            if (e.target.value) {
+                                params.set("dueFrom", e.target.value)
+                                setDueFromDate(e.target.value)
+                            }
+                            setTempFilterParams(params);
+                        }
+                        } />
+                        <input type='date' value={dueToDate ?? ""} onChange={(e) => {
+                            const params = new URLSearchParams(tempFilterParams);
+
+                            if (e.target.value) {
+                                params.set("dueTo", e.target.value)
+                                setDueToDate(e.target.value)
+                            }
+                            setTempFilterParams(params);
+                        }
+                        } />
+
+
                         <div className='flex gap-2 ml-auto'>
                             <button onClick={() => {
                                 const params = new URLSearchParams();
@@ -111,6 +134,8 @@ function ViewRecurringObligations() {
                                 setActiveValue("")
                                 setHasAttachments("")
                                 setFrequencyValue("")
+                                setDueFromDate("")
+                                setDueToDate("")
                                 setTempFilterParams(params)
                                 setSearchParams(params)
                             }
