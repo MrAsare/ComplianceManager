@@ -1,16 +1,10 @@
 using System.Data;
-using System.Net.Http.Headers;
-using System.Security.Claims;
-using System.Text;
 using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
-using ComplianceManager.Api.Enums;
 using ComplianceManager.Api.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Xunit.Sdk;
 
 namespace ComplianceManager.Api.Tests;
 
@@ -19,9 +13,7 @@ public class RecurringObligationsControllerTests : IAsyncLifetime
     private IFileStorageService _fileStorage = null!;
     private AppDbContext _db = null!;
     private IAttachmentService _attachmentService = null!;
-    private ObligationsController _obligationController = null!;
     private RecurringObligationsController _recurringController = null!;
-    private AttachmentsController _attachmentController = null!;
 
     public async Task InitializeAsync()
     {

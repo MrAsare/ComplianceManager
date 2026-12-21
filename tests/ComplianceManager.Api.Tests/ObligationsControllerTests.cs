@@ -1,17 +1,11 @@
 ﻿using System.Data;
-using System.Net.Http.Headers;
-using System.Security.Claims;
-using System.Text;
 using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
-using ComplianceManager.Api.Enums;
 using ComplianceManager.Api.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
-using Xunit.Sdk;
+
 
 namespace ComplianceManager.Api.Tests;
 
@@ -22,8 +16,6 @@ public class ObligationsControllerTests : IAsyncLifetime
     private AppDbContext _db = null!;
     private IAttachmentService _attachmentService = null!;
     private ObligationsController _obligationController = null!;
-    private RecurringObligationsController _recurringController = null!;
-    private AttachmentsController _attachmentController = null!;
 
 
     public async Task InitializeAsync()
@@ -200,18 +192,6 @@ public class ObligationsControllerTests : IAsyncLifetime
 
     }
 
-    // [Fact]
-    // public async Task GetAll_NoObjectIDReturnsUnauthorised()
-    // {
-
-
-    //     var controller = CreateAuthenticatedUserForObligations(db, user1ID, false);
-
-    //     var result = await controller.GetAll(new ObligationFilterDTO());
-
-    //     var unauthorizedResult = Assert.IsType<UnauthorizedResult>(result);
-
-    // }
 
     [Fact]
     public async Task GetById_ReturnsUsersObligation()
