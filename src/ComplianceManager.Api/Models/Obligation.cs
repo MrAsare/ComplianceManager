@@ -1,6 +1,7 @@
 namespace ComplianceManager.Api.Models;
 public class Obligation : ITrackableEntity
 {
+    //Idk why nothing works if this is removed - Do not touch for now
     public Obligation() { }
 
     public void ApplyUpdatesMutate(UpdateObligationDto dto)
@@ -21,6 +22,7 @@ public class Obligation : ITrackableEntity
         Title = obligationDto.Title;
         DueOn = obligationDto.DueOn;
         OwnerId = ownerId;
+        IsComplete = false;
     }
 
     public Obligation(CreateRecurringObligationDTO obligationDto, string ownerId, int RecurringId)
@@ -29,6 +31,7 @@ public class Obligation : ITrackableEntity
         DueOn = obligationDto.DueOn;
         OwnerId = ownerId;
         RecurringObligationId = RecurringId;
+        IsComplete = false;
     }
 
     public Obligation(RecurringObligation obligation)

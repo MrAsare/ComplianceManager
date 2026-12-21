@@ -62,7 +62,7 @@ public class ObligationsController : ControllerBase
 
             if (searchParams.hasAttachments.HasValue)
             {
-                query = query.Where(o => o.Attachments.Count() > 0);
+                query = query.Where(o => o.Attachments.Any() == searchParams.hasAttachments.Value);
             }
 
         }
