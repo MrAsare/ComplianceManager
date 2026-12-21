@@ -1,4 +1,5 @@
 ﻿using System.Data;
+
 using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
 using ComplianceManager.Api.Models;
@@ -143,8 +144,6 @@ public class ObligationsControllerTests : IAsyncLifetime
     {
         var user1Obligation = TestUtil.CreateUser1Obligation();
         user1Obligation.DueOn = DateOnly.FromDateTime(DateTime.Now.AddDays(10));
-
-
         var user2Obligation = TestUtil.CreateUser2Obligation();
         _db.Obligations.AddRange(user1Obligation, user2Obligation);
         await _db.SaveChangesAsync();
@@ -156,7 +155,7 @@ public class ObligationsControllerTests : IAsyncLifetime
             Search = user1Obligation.Title.Substring(0, 7),
             isComplete = false,
             hasAttachments = true,
-            isOverdue = false
+            isOverdue = true
         };
 
         var attachment = new ObligationAttachment
@@ -328,10 +327,6 @@ public class ObligationsControllerTests : IAsyncLifetime
 
         var controller = TestUtil.createAuthenticatedUserForController(_obligationController, TestUtil.user2ID);
 
-        CreateObligationDto createDto = new CreateObligationDto();
-        createDto.Title = user1Obligation.Title;
-        createDto.DueOn = user1Obligation.DueOn;
-
         UpdateObligationDto updateDto = new UpdateObligationDto();
         updateDto.Title = "new title";
         updateDto.DueOn = DateOnly.FromDateTime(DateTime.Today.AddDays(10));
@@ -420,12 +415,6 @@ public class ObligationsControllerTests : IAsyncLifetime
         CreateObligationDto createDto = new CreateObligationDto();
         createDto.Title = user1Obligation.Title;
         createDto.DueOn = user1Obligation.DueOn;
-
-        var files = new List<IFormFile>
-        {
-            TestUtil.MakeFile("a.pdf"),
-            TestUtil.MakeFile("b.pdf", "other content"),
-        };
 
         var attachment = new ObligationAttachment
         {

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
+using ComplianceManager.Api.Util;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -31,45 +32,11 @@ public class ObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var query = _db.Obligations
-            .Where(obligation => obligation.OwnerId == ownerId);
-
-
-
-        if (searchParams is not null)
-        {
-
-            //Eventually move this elsewhere
-            if (searchParams.Search is not null)
-            {
-                query = query.Where(o => o.Title.Contains(searchParams.Search));
-            }
-
-            if (searchParams.isComplete.HasValue)
-            {
-                query = query.Where(o => o.IsComplete == searchParams.isComplete);
-            }
-
-            if (searchParams.isOverdue.HasValue)
-            {
-                query = query.Where(o => o.DueOn < DateOnly.FromDateTime(DateTime.Today) && !o.IsComplete);
-            }
-
-            if (searchParams.dueFrom.HasValue && searchParams.dueTo.HasValue)
-            {
-                query = query.Where(o => searchParams.dueFrom <= o.DueOn && o.DueOn <= searchParams.dueTo);
-            }
-
-            if (searchParams.hasAttachments.HasValue)
-            {
-                query = query.Where(o => o.Attachments.Any() == searchParams.hasAttachments.Value);
-            }
-
-        }
-
-        var obligations = await query
+        var obligations = await new ObligationQueryBuilder(_db.Obligations)
+        .OwnedBy(ownerId)
+        .FilterByDto(searchParams)
+        .Build()
         .Include(obligation => obligation.Attachments)
-        .OrderBy(o => o.DueOn)
         .ToListAsync();
 
         return Ok(obligations);
@@ -82,8 +49,10 @@ public class ObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligation = await _db.Obligations
-            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+        var obligation = await new ObligationQueryBuilder(_db.Obligations)
+            .OwnedBy(ownerId)
+            .WithId(id)
+            .Build()
             .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
@@ -128,8 +97,10 @@ public class ObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligation = await _db.Obligations
-            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+        var obligation = await new ObligationQueryBuilder(_db.Obligations)
+            .OwnedBy(ownerId)
+            .WithId(id)
+            .Build()
             .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
@@ -168,8 +139,10 @@ public class ObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligation = await _db.Obligations
-            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+        var obligation = await new ObligationQueryBuilder(_db.Obligations)
+            .OwnedBy(ownerId)
+            .WithId(id)
+            .Build()
             .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
