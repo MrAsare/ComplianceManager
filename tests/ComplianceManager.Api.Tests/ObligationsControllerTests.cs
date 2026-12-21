@@ -112,7 +112,7 @@ public class ObligationsControllerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Get_AllSearchQueryFilters()
+    public async Task Get_AllFoundSearchQueryFilters()
     {
         var user1Obligation = TestUtil.CreateUser1Obligation();
         user1Obligation.DueOn = DateOnly.FromDateTime(DateTime.Now.AddDays(-10));
@@ -145,6 +145,42 @@ public class ObligationsControllerTests : IAsyncLifetime
         var obligations = Assert.IsAssignableFrom<IEnumerable<Obligation>>(okResult.Value);
         Assert.Single(obligations);
     }
+
+    [Fact]
+    public async Task Get_AllNotFoundSearchQueryFilters()
+    {
+        var user1Obligation = TestUtil.CreateUser1Obligation();
+        user1Obligation.DueOn = DateOnly.FromDateTime(DateTime.Now.AddDays(10));
+
+
+        var user2Obligation = TestUtil.CreateUser2Obligation();
+        _db.Obligations.AddRange(user1Obligation, user2Obligation);
+        await _db.SaveChangesAsync();
+
+        var controller = TestUtil.createAuthenticatedUserForController(_obligationController, TestUtil.user1ID);
+
+        var obligationFilters = new ObligationFilterDTO()
+        {
+            Search = user1Obligation.Title.Substring(0, 7),
+            isComplete = false,
+            hasAttachments = true,
+            isOverdue = false
+        };
+
+        var attachment = new ObligationAttachment
+        {
+            ObligationId = user1Obligation.Id
+        };
+        _db.ObligationAttachments.Add(attachment);
+        await _db.SaveChangesAsync();
+
+
+        var result = await controller.GetAll(obligationFilters);
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var obligations = Assert.IsAssignableFrom<IEnumerable<Obligation>>(okResult.Value);
+        Assert.Empty(obligations);
+    }
+
 
     [Fact]
     public async Task GetAll_NoObligationsReturnsEmpty()
