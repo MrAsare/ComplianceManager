@@ -29,38 +29,13 @@ public class RecurringObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var query = _db.RecurringObligations
-            .Where(obligation => obligation.OwnerId == ownerId);
-
-        if (searchParams.Search is not null)
-        {
-            query = query.Where(o => o.Title.Contains(searchParams.Search));
-        }
-
-        if (searchParams.isActive.HasValue)
-        {
-            query = query.Where(o => o.IsActive == searchParams.isActive);
-        }
-
-        if (searchParams.recurrenceFrequency.HasValue)
-        {
-            query = query.Where(o => o.RecurrenceFrequency == searchParams.recurrenceFrequency);
-        }
-
-        // if (searchParams.dueFrom.HasValue && searchParams.dueTo.HasValue)
-        // {
-        //     query = query.Where(o => searchParams.dueFrom <= o.DueOn && o.DueOn <= searchParams.dueTo);
-        // }
-
-        if (searchParams.hasAttachments.HasValue)
-        {
-            query = query.Where(o => searchParams.hasAttachments.Value ? o.Attachments.Count >= 1 : o.Attachments.Count < 1);
-        }
-
-        var obligations = await query
-            .Include(obligation => obligation.Obligations)
-            .Include(obligation => obligation.Attachments)
-            .ToListAsync();
+        var obligations = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
+        .OwnedBy(ownerId)
+        .FilterByDto(searchParams)
+        .Build()
+        .Include(obligation => obligation.Obligations)
+        .Include(obligation => obligation.Attachments)
+        .ToListAsync();
 
         return Ok(obligations);
     }
@@ -72,8 +47,10 @@ public class RecurringObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligation = await _db.RecurringObligations
-            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+        var obligation = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
+            .OwnedBy(ownerId)
+            .WithId(id)
+            .Build()
             .Include(obligation => obligation.Obligations)
             .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
@@ -121,10 +98,13 @@ public class RecurringObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var recurringObligation = await _db.RecurringObligations
-            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
-            .Include(obligation => obligation.Obligations)
-            .FirstOrDefaultAsync();
+
+        var recurringObligation = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
+        .OwnedBy(ownerId)
+        .WithId(id)
+        .Build()
+        .Include(obligation => obligation.Obligations)
+        .FirstOrDefaultAsync();
 
         if (recurringObligation == null)
         {
@@ -161,7 +141,6 @@ public class RecurringObligationsController : ControllerBase
             );
         }
 
-
         await _db.SaveChangesAsync();
 
         return NoContent();
@@ -173,8 +152,10 @@ public class RecurringObligationsController : ControllerBase
         var ownerId = User.GetObjectId();
         if (ownerId is null) return Unauthorized();
 
-        var obligation = await _db.RecurringObligations
-            .Where(obligation => obligation.OwnerId == ownerId && obligation.Id == id)
+        var obligation = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
+            .OwnedBy(ownerId)
+            .WithId(id)
+            .Build()
             .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
