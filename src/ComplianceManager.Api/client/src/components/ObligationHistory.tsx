@@ -11,7 +11,7 @@ function ObligationHistory({ obligationHistory }: ObligationHistoryProps) {
 
 
     return (
-        <div className="flex flex-col">
+        <div className="flex flex-col max-h-48 overflow-scroll">
             {
                 obligationHistory.map((historyItem, index) => (
                     <div key={index} className="text-sm bg-base-100 border-base-300 border mx-auto">
