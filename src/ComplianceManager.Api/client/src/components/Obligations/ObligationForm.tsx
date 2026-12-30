@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { z } from "zod";
-import { ObligationFormData, RecurrenceFrequencies, RecurrenceFrequency } from "../types/obligation";
-import { obligationFormSchema } from "../validation/obligationFormSchema";
+import { ObligationFormData, RecurrenceFrequencies, RecurrenceFrequency } from "../../types/obligation";
+import { obligationFormSchema } from "../../validation/obligationFormSchema";
 interface ObligationFormProps {
     onSubmit: (data: ObligationFormData) => void;
     initialValues?: ObligationFormData;

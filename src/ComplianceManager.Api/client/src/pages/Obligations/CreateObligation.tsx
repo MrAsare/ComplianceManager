@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
-import { createObligation, createRecurringObligation } from '../api/obligationsApi.js'
-import ObligationForm from '../components/ObligationForm.js'
-import type { CreateObligationDto, CreateRecurringObligationDto, ObligationFormData } from '../types/obligation.js'
+import { createObligation, createRecurringObligation } from '../../api/obligationsApi.js'
+import ObligationForm from '../../components/Obligations/ObligationForm.js'
+import type { CreateObligationDto, CreateRecurringObligationDto, ObligationFormData } from '../../types/obligation.js'
 
 
 function CreateObligation() {

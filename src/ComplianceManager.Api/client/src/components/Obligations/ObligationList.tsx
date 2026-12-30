@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import type { Obligation } from '../types/obligation.js';
+import type { Obligation } from '../../types/obligation.js';
 
 interface ObligationListProps {
     obligations: Obligation[]

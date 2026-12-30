@@ -1,12 +1,12 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.js'
-import CreateObligation from './pages/CreateObligation.js'
 import Dashboard from './pages/Dashboard.js'
-import EditObligation from './pages/EditObligation.js'
-import ViewObligation from './pages/ViewObligation.js'
-import ViewObligations from './pages/ViewObligations.js'
-import ViewRecurringObligation from './pages/ViewRecurringObligation.js'
-import ViewRecurringObligations from './pages/ViewRecurringObligations.js'
+import CreateObligation from './pages/Obligations/CreateObligation.js'
+import EditObligation from './pages/Obligations/EditObligation.js'
+import ViewRecurringObligation from './pages/Obligations/Recurring/ViewRecurringObligation.js'
+import ViewRecurringObligations from './pages/Obligations/Recurring/ViewRecurringObligations.js'
+import ViewObligation from './pages/Obligations/ViewObligation.js'
+import ViewObligations from './pages/Obligations/ViewObligations.js'
 
 function App() {
 

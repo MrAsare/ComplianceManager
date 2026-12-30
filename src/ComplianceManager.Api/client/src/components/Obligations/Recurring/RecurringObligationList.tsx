@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import { type RecurringObligation } from '../types/obligation.js';
+import { type RecurringObligation } from '../../../types/obligation.js';
 
 interface ObligationListProps {
     recurringObligations: RecurringObligation[]

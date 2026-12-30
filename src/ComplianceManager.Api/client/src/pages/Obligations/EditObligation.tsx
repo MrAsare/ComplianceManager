@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { getObligation, getRecurringObligation, updateObligation, updateRecurringObligation } from '../api/obligationsApi.js'
-import ObligationForm from '../components/ObligationForm.js'
-import type { Obligation, ObligationFormData, RecurringObligation, UpdateObligationDto, UpdateRecurringObligationDto } from '../types/obligation.js'
+import { getObligation, getRecurringObligation, updateObligation, updateRecurringObligation } from '../../api/obligationsApi.js'
+import ObligationForm from '../../components/Obligations/ObligationForm.js'
+import type { Obligation, ObligationFormData, RecurringObligation, UpdateObligationDto, UpdateRecurringObligationDto } from '../../types/obligation.js'
 
 
 function EditObligation() {

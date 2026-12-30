@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { deleteAttachment, deleteObligation, getHistory, getObligation, updateObligation } from '../api/obligationsApi.js'
-import ViewSingleObligation from '../components/ViewSingleObligation.js'
-import { EntityType, type ActivityHistory, type Obligation } from '../types/obligation.js'
+import { deleteAttachment, deleteObligation, getHistory, getObligation, updateObligation } from '../../api/obligationsApi.js'
+import ViewSingleObligation from '../../components/Obligations/ViewSingleObligation.js'
+import { EntityType, type ActivityHistory, type Obligation } from '../../types/obligation.js'
 
 
 function ViewObligation() {

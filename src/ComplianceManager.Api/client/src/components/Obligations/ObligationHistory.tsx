@@ -1,4 +1,4 @@
-import { ActivityHistory } from "../types/obligation";
+import { ActivityHistory } from "../../types/obligation";
 
 interface ObligationHistoryProps {
     obligationHistory: ActivityHistory[];

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
-import type { ActivityHistory, Obligation } from '../types/obligation.js'
-import AttachmentsList from './AttachmentsList.js'
+import type { ActivityHistory, Obligation } from '../../types/obligation.js'
+import AttachmentsList from '../AttachmentsList.js'
 import ObligationHistory from './ObligationHistory.js'
 
 interface ObligationListProps {

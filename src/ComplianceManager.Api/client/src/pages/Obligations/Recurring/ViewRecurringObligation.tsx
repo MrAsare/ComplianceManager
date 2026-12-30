@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { deleteAttachment, deleteRecurringObligation, getHistory, getRecurringObligation } from '../api/obligationsApi.js'
-import ViewSingleRecurringObligation from '../components/ViewSingleRecurringObligation.js'
-import { EntityType, type ActivityHistory, type RecurringObligation } from '../types/obligation.js'
+import { deleteAttachment, deleteRecurringObligation, getHistory, getRecurringObligation } from '../../../api/obligationsApi.js'
+import ViewSingleRecurringObligation from '../../../components/Obligations/Recurring/ViewSingleRecurringObligation.js'
+import { EntityType, type ActivityHistory, type RecurringObligation } from '../../../types/obligation.js'
 
 
 function ViewRecurringObligation() {

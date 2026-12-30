@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router';
-import type { ActivityHistory, RecurringObligation } from '../types/obligation.js';
-import AttachmentsList from './AttachmentsList.js';
-import ObligationHistory from './ObligationHistory.js';
-import ObligationList from './ObligationList.js';
+import type { ActivityHistory, RecurringObligation } from '../../../types/obligation.js';
+import AttachmentsList from '../../AttachmentsList.js';
+import ObligationHistory from '../ObligationHistory.js';
+import ObligationList from '../ObligationList.js';
 
 interface ObligationListProps {
     obligation: RecurringObligation
