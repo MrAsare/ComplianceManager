@@ -1,12 +1,14 @@
 public interface IFileStorageService
 {
     Task UploadAsync(
-        string key,
+        string s3Key,
         Stream fileStream,
         string contentType
     );
 
-    Task DeleteAsync(string key);
+    Task DeleteAsync(string s3Key);
 
-    string GenerateAccessURL(string key);
+    Task DeleteAsync(List<string> s3Key);
+
+    string GenerateAccessURL(string s3Key);
 }

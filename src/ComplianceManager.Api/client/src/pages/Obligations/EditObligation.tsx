@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { getObligation, getRecurringObligation, updateObligation, updateRecurringObligation } from '../../api/obligationsApi.js'
+import { deleteAttachments, getObligation, getRecurringObligation, updateObligation, updateRecurringObligation } from '../../api/obligationsApi.js'
 import ObligationForm from '../../components/Obligations/ObligationForm.js'
 import type { Obligation, ObligationFormData, RecurringObligation, UpdateObligationDto, UpdateRecurringObligationDto } from '../../types/obligation.js'
 
@@ -58,7 +58,7 @@ function EditObligation() {
         load()
     }, []);
 
-    async function onSubmit(obligation: ObligationFormData) {
+    async function onSubmit(obligation: ObligationFormData, idsToDelete: Set<number>) {
 
         if (id == undefined) {
             //ERROR add later
@@ -86,14 +86,20 @@ function EditObligation() {
             await updateObligation(updateDto, id);
         }
 
+        if (idsToDelete.size > 0) {
+            await deleteAttachments(idsToDelete);
+        }
+
         navigate('..', { relative: 'path' });
     }
 
     return (
         <main>
             {obligation && <ObligationForm
-                onSubmit={(obligation) => onSubmit(obligation)}
-                initialValues={obligation ? toFormValues(obligation) : undefined} />
+                onSubmit={(obligation, deleteIds) => onSubmit(obligation, deleteIds)}
+                initialValues={obligation ? toFormValues(obligation) : undefined}
+                previousAttachments={obligation.attachments}
+            />
             }
         </main>
     )

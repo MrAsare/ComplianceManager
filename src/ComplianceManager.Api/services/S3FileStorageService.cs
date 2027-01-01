@@ -48,4 +48,15 @@ public class S3FileStorageService : IFileStorageService
         return _s3.GetPreSignedURL(request);
     }
 
+    public async Task DeleteAsync(List<string> keys)
+    {
+        var request = new DeleteObjectsRequest
+        {
+            BucketName = _bucketName,
+            Objects = keys.Select(key => new KeyVersion { Key = key.ToString() }).ToList()
+        };
+
+        await _s3.DeleteObjectsAsync(request);
+        // Throws DeleteObjectsException, implement error handling later (Github issue)
+    }
 }

@@ -8,4 +8,6 @@ internal sealed class FakeFileStorageService : IFileStorageService
     public Task DeleteAsync(string key) => Task.CompletedTask;
 
     public string GenerateAccessURL(string key) => "FAKE URL";
+
+    public Task DeleteAsync(List<string> key) => Task.CompletedTask;
 }

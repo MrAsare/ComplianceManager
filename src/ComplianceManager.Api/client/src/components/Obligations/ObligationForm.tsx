@@ -1,26 +1,23 @@
 import { useState } from "react";
 import { z } from "zod";
-import { ObligationFormData, RecurrenceFrequencies, RecurrenceFrequency } from "../../types/obligation";
+import { ObligationAttachment, ObligationFormData, RecurrenceFrequencies, RecurrenceFrequency } from "../../types/obligation";
 import { obligationFormSchema } from "../../validation/obligationFormSchema";
+import AttachmentsList from "../AttachmentsList";
 interface ObligationFormProps {
-    onSubmit: (data: ObligationFormData) => void;
+    onSubmit: (data: ObligationFormData, deletedAttachments: Set<number>) => void;
     initialValues?: ObligationFormData;
+    previousAttachments?: ObligationAttachment[];
 }
 
-function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
+function ObligationForm({ onSubmit, initialValues, previousAttachments }: ObligationFormProps) {
 
 
     const wasObligationRecurring = (initialValues?.recurrenceFrequency != undefined) && initialValues.isRecurring
-
+    const [isEditingAttachments, setIsEditingAttachments] = useState<boolean>(false);
     const [isCreateRecurring, setIsCreateRecurring] = useState(false);
-
-    const [isActive, setIsActive] = useState(
-        initialValues?.isActive
-    );
-
-    const [isComplete, setIsComplete] = useState(
-        initialValues?.isComplete
-    );
+    const [isActive, setIsActive] = useState(initialValues?.isActive);
+    const [isComplete] = useState(initialValues?.isComplete);
+    const [markedDelete, setMarkedDelete] = useState<Set<number>>(new Set())
 
     function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -40,16 +37,13 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
 
         const result = obligationFormSchema.safeParse(data);
 
-
         if (!result.success) {
             const errors = z.treeifyError(result.error);
             console.log(errors.properties?.recurrenceFrequency?.errors)
-
             return;
         }
 
-        onSubmit(data);
-
+        onSubmit(data, markedDelete);
     }
 
     return (
@@ -116,12 +110,39 @@ function ObligationForm({ onSubmit, initialValues }: ObligationFormProps) {
                 }
 
                 <fieldset>
-                    <legend className="text-base fieldset-legend">Attachments</legend>
+
+
+                    <div className="flex">
+                        <legend className="text-base fieldset-legend">Attachments</legend>
+                        <button
+                            className='btn btn-md'
+                            onClick={(e) => {
+                                e.preventDefault()
+                                setIsEditingAttachments((old) => {
+                                    if (old) {
+                                        setMarkedDelete(new Set());
+                                    }
+                                    return !old
+                                })
+                            }
+                            }
+                        >{isEditingAttachments ? "Cancel" : "Modify"}
+                        </button>
+                    </div>
                     <input className="input input-md" name="attachments" type="file" multiple />
+
+                    <AttachmentsList selectedAttachments={markedDelete} isEditing={isEditingAttachments} onSelectAttachment={(id: number) => {
+                        setMarkedDelete((oldSet) => {
+                            const newSet = new Set(oldSet);
+                            if (newSet.has(id)) {
+                                newSet.delete(id)
+                            } else {
+                                newSet.add(id)
+                            }
+                            return newSet;
+                        })
+                    }} attachments={previousAttachments} />
                 </fieldset>
-                {initialValues?.attachments.map(att => (
-                    <p>{att.name}</p>
-                ))}
                 <button className="btn btn-md" type="submit">{initialValues ? "Update" : "Create"}</button>
             </form>
         </>

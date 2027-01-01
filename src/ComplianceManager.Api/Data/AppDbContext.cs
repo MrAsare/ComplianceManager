@@ -37,6 +37,16 @@ public class AppDbContext : DbContext
             .HasForeignKey(a => a.RecurringObligationId)
             .OnDelete(DeleteBehavior.NoAction);
 
+        modelBuilder.Entity<ObligationAttachment>()
+            .HasOne(a => a.Obligation)
+            .WithMany(o => o.Attachments)
+            .HasForeignKey(a => a.ObligationId);
+
+        modelBuilder.Entity<ObligationAttachment>()
+            .HasOne(a => a.RecurringObligation)
+            .WithMany(r => r.Attachments)
+            .HasForeignKey(a => a.RecurringObligationId);
+
         modelBuilder.Entity<ActivityHistory>()
             .OwnsMany(a => a.Changes, changes =>
             {

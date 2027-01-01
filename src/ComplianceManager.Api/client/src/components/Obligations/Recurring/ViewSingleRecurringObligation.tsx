@@ -8,10 +8,9 @@ interface ObligationListProps {
     obligation: RecurringObligation
     obligationHistory?: ActivityHistory[]
     onDeleteObligation: () => void
-    onDeleteAttachment: (id: number) => void
 }
 
-function ViewSingleRecurringObligation({ obligation, obligationHistory, onDeleteObligation, onDeleteAttachment }: ObligationListProps) {
+function ViewSingleRecurringObligation({ obligation, obligationHistory, onDeleteObligation }: ObligationListProps) {
     const navigate = useNavigate();
 
     if (obligation === undefined) {
@@ -42,7 +41,7 @@ function ViewSingleRecurringObligation({ obligation, obligationHistory, onDelete
                 </fieldset>
 
                 {obligation.attachments && <div className='mx-auto w-full max-w-2xl'>
-                    <AttachmentsList onDeleteAttachment={onDeleteAttachment} attachments={obligation.attachments} />
+                    <AttachmentsList attachments={obligation.attachments} />
                 </div>
                 }
 

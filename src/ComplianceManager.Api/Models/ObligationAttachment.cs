@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace ComplianceManager.Api.Models;
 
 public class ObligationAttachment
@@ -6,6 +8,12 @@ public class ObligationAttachment
 
     public int? ObligationId { get; set; }
     public int? RecurringObligationId { get; set; }
+
+    [JsonIgnore]
+    public Obligation? Obligation { get; set; }
+    [JsonIgnore]
+    public RecurringObligation? RecurringObligation { get; set; }
+
     public string S3ObjectKey { get; set; } = "";
     public string OriginalFileName { get; set; } = "";
     // public string ContentType { get; set; } = "";

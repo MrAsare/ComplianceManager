@@ -2,10 +2,13 @@ import { getAttachmentURL } from '../api/obligationsApi.js';
 import type { ObligationAttachment } from '../types/obligation.js';
 
 interface AttachmentsListProps {
-    attachments: ObligationAttachment[]
-    onDeleteAttachment: (attachmentId: number) => void;
+    attachments?: ObligationAttachment[];
+    selectedAttachments?: Set<number>;
+    isEditing?: boolean;
+    onSelectAttachment?: (attachmentId: number) => void;
 }
-function AttachmentsList({ attachments, onDeleteAttachment }: AttachmentsListProps) {
+function AttachmentsList({ attachments, isEditing, selectedAttachments, onSelectAttachment }: AttachmentsListProps) {
+
 
     async function handleAttachmentClick(attachmentId: number) {
 
@@ -20,7 +23,6 @@ function AttachmentsList({ attachments, onDeleteAttachment }: AttachmentsListPro
 
     return (
         <fieldset className='list flex rounded-box flex-col w-full max-w-4xl mx-auto'>
-            <legend className='fieldset-legend text-lg'>Attachments</legend>
             {attachments && attachments.map((attachment: ObligationAttachment) => (
                 <li key={attachment.id} className='list-row'>
                     <div className='flex gap-2'>
@@ -29,12 +31,19 @@ function AttachmentsList({ attachments, onDeleteAttachment }: AttachmentsListPro
                             onClick={() => handleAttachmentClick(attachment.id)}
                             className="text-blue-600 hover:underline cursor-pointer"
                         >
-                            {attachment.originalFileName}
+                            {selectedAttachments?.has(attachment.id) ? <p className='line-through'>{attachment.originalFileName}</p> : attachment.originalFileName}
                         </button>
-                        <button
-                            className='btn btn-xs btn-error'
-                            onClick={() => onDeleteAttachment(attachment.id)}
-                        >X</button>
+
+                        {onSelectAttachment && isEditing &&
+                            <button
+                                className='btn btn-xs btn-error'
+                                onClick={(e) => {
+                                    e.preventDefault()
+                                    onSelectAttachment(attachment.id)
+                                }}
+                            >X
+                            </button>
+                        }
                     </div>
                 </li>
             ))}

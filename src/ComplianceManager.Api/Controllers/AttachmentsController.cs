@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Web;
 using System.Net.Mail;
+using Microsoft.Extensions.Azure;
 namespace ComplianceManager.Api.Controllers;
 
 [Authorize]
@@ -36,6 +37,8 @@ public class AttachmentsController : ControllerBase
 
         bool belongsToUser = false;
 
+
+        //Use linked Obligation and Recurring instead of checking IDs?
         if (attachment.ObligationId.HasValue)
         {
             belongsToUser = await _db.Obligations
@@ -85,6 +88,7 @@ public class AttachmentsController : ControllerBase
             entityId = attachment.RecurringObligationId.Value;
             entityType = "RecurringObligation";
         }
+        else { return NotFound(); }
 
         var changes = new List<ActivityChange>();
         ActivityChange attachmentsChange = new()
@@ -108,6 +112,106 @@ public class AttachmentsController : ControllerBase
             }
         );
 
+        await _db.SaveChangesAsync();
+
+        return NoContent();
+
+    }
+
+    [HttpDelete]
+    public async Task<IActionResult> Delete([FromBody] DeleteAttachmentsDTO dto)
+    {
+        var ownerId = User.GetObjectId();
+        if (ownerId is null) return Unauthorized();
+
+        var attachments = await _db.ObligationAttachments
+            .Where(att => dto.AttachmentIds.Contains(att.Id))
+            .Where(att =>
+                (att.Obligation != null && att.Obligation.OwnerId == ownerId) ||
+                (att.RecurringObligation != null && att.RecurringObligation.OwnerId == ownerId))
+            .Include(att => att.Obligation)
+            .Include(att => att.RecurringObligation)
+            .ToListAsync();
+
+        if (attachments == null)
+            return NotFound();
+
+        //If all the attachments do not exist
+        if (dto.AttachmentIds.Count() != attachments.Count())
+            return StatusCode(
+            StatusCodes.Status500InternalServerError,
+            "Couldn't delete all attachments"
+            );
+
+        var idsToDelete = attachments.Select(att => att.S3ObjectKey).ToList();
+
+        try
+        {
+            await _fileStorage.DeleteAsync(idsToDelete);
+        }
+        catch (Exception ex)
+        {
+            //Mark for deletion later in the future?
+            Console.WriteLine("Error deleting attachments");
+            Console.WriteLine(ex);
+            return StatusCode(
+            StatusCodes.Status500InternalServerError,
+            "Failed to delete attachment."
+        );
+        }
+
+        var changes = new List<ActivityChange>();
+
+        var firstAttachment = attachments.FirstOrDefault();
+        if (firstAttachment == null)
+            return NotFound();
+
+        var obligationId = firstAttachment.ObligationId;
+        var recurringObligationId = firstAttachment.RecurringObligationId;
+
+        bool sameParent = attachments.All(a =>
+            a.ObligationId == obligationId &&
+            a.RecurringObligationId == recurringObligationId
+        );
+
+        if (!sameParent)
+            return BadRequest("Attachments must belong to the same obligation.");
+
+        var entityId = obligationId.HasValue ? obligationId.Value : (recurringObligationId.HasValue ? recurringObligationId.Value : -1);
+        var entityType = obligationId.HasValue ? "Obligation" : (recurringObligationId.HasValue ? "RecurringObligation" : null);
+
+        if (entityId < 0)
+            return BadRequest("Attachments must belong to an obligation");
+
+        if (entityType == null)
+            return BadRequest("Attachment Obligations must have a type");
+
+        attachments.ForEach(attachment =>
+        {
+
+            ActivityChange attachmentsChange = new()
+            {
+                PropertyName = "Attachment",
+                OldValue = attachment.OriginalFileName,
+                NewValue = ""
+            };
+            changes.Add(attachmentsChange);
+        });
+
+        _db.ActivityHistory.Add(
+           new ActivityHistory
+           {
+               OwnerId = ownerId,
+               Timestamp = DateTime.UtcNow,
+               EntityId = entityId,
+               EntityType = entityType,
+               Action = ActionType.Delete,
+               Description = "Attachment Removed",
+               Changes = changes
+           });
+
+        //Can fail - Undo changes etc and return early if failed
+        _db.ObligationAttachments.RemoveRange(attachments);
         await _db.SaveChangesAsync();
 
         return NoContent();

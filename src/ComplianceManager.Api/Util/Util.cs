@@ -66,7 +66,7 @@ public class Util
             EntityType = typeof(T).Name,
             Action = ActionType.Update,
             Description = $"Updated {typeof(T).Name}",
-            Changes = changes ?? []
+            Changes = changes
         };
         return activityHistory;
     }

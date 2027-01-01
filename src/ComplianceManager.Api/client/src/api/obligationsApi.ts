@@ -136,3 +136,10 @@ export function deleteAttachment(id: string): Promise<RecurringObligation | null
     }) as Promise<RecurringObligation>;
 }
 
+export function deleteAttachments(ids: Set<number>): Promise<RecurringObligation | null> {
+    return apiRequest<RecurringObligation>(`${apiAttachments}`, {
+        method: "DELETE",
+        body: JSON.stringify({ attachmentIDs: [...ids] })
+    }) as Promise<RecurringObligation>;
+}
+
