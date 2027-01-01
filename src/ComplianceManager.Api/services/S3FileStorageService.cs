@@ -30,11 +30,6 @@ public class S3FileStorageService : IFileStorageService
         await _s3.PutObjectAsync(request);
     }
 
-    public async Task DeleteAsync(string key)
-    {
-        await _s3.DeleteObjectAsync(_bucketName, key);
-    }
-
     public string GenerateAccessURL(string key)
     {
         var request = new GetPreSignedUrlRequest
@@ -58,5 +53,10 @@ public class S3FileStorageService : IFileStorageService
 
         await _s3.DeleteObjectsAsync(request);
         // Throws DeleteObjectsException, implement error handling later (Github issue)
+    }
+
+    public async Task DeleteAsync(string s3Key)
+    {
+        await _s3.DeleteObjectAsync(_bucketName, s3Key);
     }
 }

@@ -15,7 +15,6 @@ function ViewSingleObligation({ obligation,
     obligationHistory,
     onDeleteObligation,
     onMarkComplete,
-    onDeleteAttachment,
 }: ObligationListProps) {
 
     const navigate = useNavigate();

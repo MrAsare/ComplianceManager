@@ -171,10 +171,12 @@ public class RecurringObligationsController : ControllerBase
             return StatusCode(500, result.ErrorMessage);
         }
 
+        var activityHistory = Util.Util.CreateHistoryFromAction(obligation, ActionType.Delete);
+        _db.ActivityHistory.Add(activityHistory);
         _db.RecurringObligations.Remove(obligation);
+
         await _db.SaveChangesAsync();
         return NoContent();
-
     }
 
 }

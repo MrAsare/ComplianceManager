@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220172543_addedActivityChangeToJson";
+    public override string LastMigrationId => "20270101181025_CascadeRecurringDeletion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -195,15 +195,19 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("ComplianceManager.Api.Models.ObligationAttachment", b =>
             {
-                b.HasOne("ComplianceManager.Api.Models.Obligation", null)
+                b.HasOne("ComplianceManager.Api.Models.Obligation", "Obligation")
                     .WithMany("Attachments")
                     .HasForeignKey("ObligationId")
                     .OnDelete(DeleteBehavior.Cascade);
 
-                b.HasOne("ComplianceManager.Api.Models.RecurringObligation", null)
+                b.HasOne("ComplianceManager.Api.Models.RecurringObligation", "RecurringObligation")
                     .WithMany("Attachments")
                     .HasForeignKey("RecurringObligationId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.Navigation("Obligation");
+
+                b.Navigation("RecurringObligation");
             });
 
         modelBuilder.Entity("ComplianceManager.Api.Models.Obligation", b =>

@@ -67,17 +67,14 @@ public class AttachmentService : IAttachmentService
         }
         catch (Exception ex)
         {
-            foreach (var key in uploadedKeys)
+            try
             {
-                try
-                {
-                    await _fileStorage.DeleteAsync(key);
-                }
-                catch (Exception cleanupException)
-                {
-                    Console.WriteLine(ex);
-                    Console.WriteLine(cleanupException);
-                }
+                await _fileStorage.DeleteAsync(uploadedKeys);
+            }
+            catch (Exception cleanupException)
+            {
+                Console.WriteLine(ex);
+                Console.WriteLine(cleanupException);
             }
             return new DBResult
             {
@@ -92,11 +89,12 @@ public class AttachmentService : IAttachmentService
     {
         try
         {
-            //Have some sort of retry logic for deletions later
-            foreach (var attachment in obligationAttachments)
-            {
-                await _fileStorage.DeleteAsync(attachment.S3ObjectKey);
-            }
+            var ids = obligationAttachments.Select(attachment => attachment.S3ObjectKey).ToList();
+            await _fileStorage.DeleteAsync(ids);
+
+            _db.ObligationAttachments.RemoveRange(obligationAttachments);
+            await _db.SaveChangesAsync();
+
         }
         catch (Exception e)
         {

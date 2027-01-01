@@ -6,9 +6,9 @@ public interface IFileStorageService
         string contentType
     );
 
-    Task DeleteAsync(string s3Key);
-
     Task DeleteAsync(List<string> s3Key);
+
+    Task DeleteAsync(string s3Key);
 
     string GenerateAccessURL(string s3Key);
 }

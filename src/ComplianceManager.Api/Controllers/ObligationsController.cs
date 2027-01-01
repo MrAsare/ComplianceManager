@@ -161,8 +161,8 @@ public class ObligationsController : ControllerBase
         var activityHistory = Util.Util.CreateHistoryFromAction(obligation, ActionType.Delete);
         _db.ActivityHistory.Add(activityHistory);
         _db.Obligations.Remove(obligation);
-        await _db.SaveChangesAsync();
 
+        await _db.SaveChangesAsync();
         return NoContent();
     }
 }
