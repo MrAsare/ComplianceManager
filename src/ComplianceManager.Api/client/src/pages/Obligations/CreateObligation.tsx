@@ -17,7 +17,9 @@ function CreateObligation() {
                 recurrenceFrequency: obligation.recurrenceFrequency
             };
 
-            await createRecurringObligation(dto);
+            const created = await createRecurringObligation(dto);
+
+            navigate(`/recurringobligations/${created.id}`)
 
         } else {
             const dto: CreateObligationDto = {
@@ -26,10 +28,11 @@ function CreateObligation() {
                 attachments: obligation.attachments
             };
 
-            await createObligation(dto);
+            const created = await createObligation(dto);
+            navigate(`/obligations/${created.id}`)
         }
 
-        navigate("/")
+
 
     }
 

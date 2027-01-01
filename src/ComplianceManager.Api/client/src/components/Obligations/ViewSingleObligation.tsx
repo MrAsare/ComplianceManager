@@ -38,7 +38,7 @@ function ViewSingleObligation({ obligation,
             </fieldset>
 
             {obligation.attachments && <div className='mx-auto w-full max-w-2xl'>
-                <AttachmentsList onDeleteAttachment={onDeleteAttachment} attachments={obligation.attachments} />
+                <AttachmentsList attachments={obligation.attachments} />
             </div>
             }
 
