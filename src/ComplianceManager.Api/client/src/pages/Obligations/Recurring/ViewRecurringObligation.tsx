@@ -53,7 +53,6 @@ function ViewRecurringObligation() {
                     obligation={obligation}
                     obligationHistory={activityHistory}
                     onDeleteObligation={() => handleDeleteRecurring()}
-                    onDeleteAttachment={(id: number) => handleDeleteAttachment(String(id))}
                 />
             }
         </main>
