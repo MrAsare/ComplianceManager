@@ -13,6 +13,24 @@ public class RecurringObligation : ITrackableEntity
         OwnerId = ownerId;
         IsActive = true;
     }
+
+    public void ApplyUpdatesMutate(UpdateRecurringObligationDTO dto)
+    {
+
+        if (!string.IsNullOrWhiteSpace(dto.Title))
+            Title = dto.Title;
+
+        if (dto.DueOn.HasValue)
+            DueOn = dto.DueOn.Value;
+
+        if (dto.IsActive.HasValue)
+            IsActive = dto.IsActive.Value;
+
+        if (dto.RecurrenceFrequency.HasValue)
+            RecurrenceFrequency = dto.RecurrenceFrequency.Value;
+
+    }
+
     public string OwnerId { get; set; } = "";
     public int Id { get; set; }
     public string Title { get; set; } = "";

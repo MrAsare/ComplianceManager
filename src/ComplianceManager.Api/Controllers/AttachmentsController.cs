@@ -15,28 +15,40 @@ public class AttachmentsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly IFileStorageService _fileStorage;
+
+    private readonly ILogger<AttachmentsController> _logger;
+
     public AttachmentsController(AppDbContext db,
-    IFileStorageService fileStorage
+    IFileStorageService fileStorage,
+    ILogger<AttachmentsController> logger
     )
     {
         _db = db;
         _fileStorage = fileStorage;
+        _logger = logger;
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
 
         var attachment = await _db.ObligationAttachments
             .FindAsync(id);
 
         if (attachment == null)
+        {
+            _logger.LogInformation(
+                "Attachment {id} not found", id);
             return NotFound();
+        }
 
         bool belongsToUser = false;
-
 
         //Use linked Obligation and Recurring instead of checking IDs?
         if (attachment.ObligationId.HasValue)
@@ -55,7 +67,10 @@ public class AttachmentsController : ControllerBase
         }
 
         if (!belongsToUser)
+        {
+            _logger.LogWarning("Access Forbidden - User does not own attachment {id} ", id);
             return Forbid();
+        }
 
         try
         {
@@ -63,15 +78,14 @@ public class AttachmentsController : ControllerBase
         }
         catch (Exception ex)
         {
-            //Mark for deletion later in the future?
-            Console.WriteLine("Error deleting attachment");
-            Console.WriteLine(ex);
+            _logger.LogError("Error deleting attachment {id}, {exception}", id, ex.StackTrace);
             return StatusCode(
             StatusCodes.Status500InternalServerError,
             "Failed to delete attachment."
         );
         }
 
+        _logger.LogInformation("Removing attachment {id}", id);
         _db.ObligationAttachments.Remove(attachment);
         await _db.SaveChangesAsync();
 
@@ -88,7 +102,11 @@ public class AttachmentsController : ControllerBase
             entityId = attachment.RecurringObligationId.Value;
             entityType = "RecurringObligation";
         }
-        else { return NotFound(); }
+        else
+        {
+            _logger.LogCritical("Attachment {id} had no matching Obligation/Recurring. Should never happen", id);
+            return NotFound();
+        }
 
         var changes = new List<ActivityChange>();
         ActivityChange attachmentsChange = new()
@@ -99,6 +117,7 @@ public class AttachmentsController : ControllerBase
         };
         changes.Add(attachmentsChange);
 
+        _logger.LogInformation("Adding history to attachment {id}", id);
         _db.ActivityHistory.Add(
             new ActivityHistory
             {
@@ -112,6 +131,7 @@ public class AttachmentsController : ControllerBase
             }
         );
 
+
         await _db.SaveChangesAsync();
 
         return NoContent();
@@ -122,7 +142,11 @@ public class AttachmentsController : ControllerBase
     public async Task<IActionResult> Delete([FromBody] DeleteAttachmentsDTO dto)
     {
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
 
         var attachments = await _db.ObligationAttachments
             .Where(att => dto.AttachmentIds.Contains(att.Id))
@@ -134,26 +158,32 @@ public class AttachmentsController : ControllerBase
             .ToListAsync();
 
         if (attachments == null)
+        {
+            _logger.LogInformation(
+                "Attachments not found");
             return NotFound();
+        }
 
         //If all the attachments do not exist
         if (dto.AttachmentIds.Count() != attachments.Count())
+        {
+            _logger.LogCritical("Some or all attachments not found");
             return StatusCode(
             StatusCodes.Status500InternalServerError,
             "Couldn't delete all attachments"
             );
+        }
 
         var idsToDelete = attachments.Select(att => att.S3ObjectKey).ToList();
 
         try
         {
+            _logger.LogInformation("Deleting attachments from AWS {idsToDelete}", idsToDelete);
             await _fileStorage.DeleteAsync(idsToDelete);
         }
         catch (Exception ex)
         {
-            //Mark for deletion later in the future?
-            Console.WriteLine("Error deleting attachments");
-            Console.WriteLine(ex);
+            _logger.LogError("Error deleting attachments {idsToDelete}, {exception}", idsToDelete, ex.StackTrace);
             return StatusCode(
             StatusCodes.Status500InternalServerError,
             "Failed to delete attachment."
@@ -164,7 +194,10 @@ public class AttachmentsController : ControllerBase
 
         var firstAttachment = attachments.FirstOrDefault();
         if (firstAttachment == null)
+        {
+            _logger.LogWarning("No attachment found");
             return NotFound();
+        }
 
         var obligationId = firstAttachment.ObligationId;
         var recurringObligationId = firstAttachment.RecurringObligationId;
@@ -175,17 +208,23 @@ public class AttachmentsController : ControllerBase
         );
 
         if (!sameParent)
-            return BadRequest("Attachments must belong to the same obligation.");
-
+        {
+            _logger.LogWarning("Attachments must belong to the same obligation");
+            return BadRequest("Attachments must belong to the same obligation");
+        }
         var entityId = obligationId.HasValue ? obligationId.Value : (recurringObligationId.HasValue ? recurringObligationId.Value : -1);
         var entityType = obligationId.HasValue ? "Obligation" : (recurringObligationId.HasValue ? "RecurringObligation" : null);
 
         if (entityId < 0)
+        {
+            _logger.LogWarning("Attachments must belong to an obligation");
             return BadRequest("Attachments must belong to an obligation");
-
+        }
         if (entityType == null)
+        {
+            _logger.LogWarning("Attachment Obligations must have a type");
             return BadRequest("Attachment Obligations must have a type");
-
+        }
         attachments.ForEach(attachment =>
         {
 
@@ -197,6 +236,9 @@ public class AttachmentsController : ControllerBase
             };
             changes.Add(attachmentsChange);
         });
+
+
+        _logger.LogInformation("Adding history to {entityType} {id}", entityType, entityId);
 
         _db.ActivityHistory.Add(
            new ActivityHistory
@@ -211,6 +253,7 @@ public class AttachmentsController : ControllerBase
            });
 
         //Can fail - Undo changes etc and return early if failed
+        _logger.LogInformation("Removing attachments from database {attachments}", attachments.ToString());
         _db.ObligationAttachments.RemoveRange(attachments);
         await _db.SaveChangesAsync();
 
@@ -222,13 +265,20 @@ public class AttachmentsController : ControllerBase
     public async Task<IActionResult> AccessFile(int id)
     {
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
 
         var attachment = await _db.ObligationAttachments
             .FindAsync(id);
 
         if (attachment == null)
+        {
+            _logger.LogWarning("Attachment not found");
             return NotFound();
+        }
 
         bool belongsToUser = false;
 
@@ -248,8 +298,13 @@ public class AttachmentsController : ControllerBase
         }
 
         if (!belongsToUser)
+        {
+            _logger.LogWarning("Access Forbidden - User does not own attachment {id} ", id);
             return Forbid();
+        }
 
+
+        _logger.LogInformation("Generating access url");
         var tempAccessURL = new { Url = _fileStorage.GenerateAccessURL(attachment.S3ObjectKey) };
 
         return Ok(tempAccessURL);

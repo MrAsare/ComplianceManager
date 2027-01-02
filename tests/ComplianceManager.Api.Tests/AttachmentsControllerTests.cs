@@ -2,6 +2,7 @@ using ComplianceManager.Api.Controllers;
 using ComplianceManager.Api.Data;
 using ComplianceManager.Api.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ComplianceManager.Api.Tests;
 
@@ -15,7 +16,7 @@ public class AttachmentsControllerTests : IAsyncLifetime
     {
         _db = await TestUtil.CreateDatabase();
         _fileStorage = new FakeFileStorageService();
-        _attachmentController = new AttachmentsController(_db, _fileStorage);
+        _attachmentController = new AttachmentsController(_db, _fileStorage, NullLogger<AttachmentsController>.Instance);
 
     }
 

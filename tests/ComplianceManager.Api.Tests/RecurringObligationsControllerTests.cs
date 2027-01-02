@@ -5,6 +5,8 @@ using ComplianceManager.Api.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+
 
 namespace ComplianceManager.Api.Tests;
 
@@ -20,7 +22,7 @@ public class RecurringObligationsControllerTests : IAsyncLifetime
         _db = await TestUtil.CreateDatabase();
         _fileStorage = new FakeFileStorageService();
         _attachmentService = new AttachmentService(_db, _fileStorage);
-        _recurringController = new RecurringObligationsController(_db, _attachmentService);
+        _recurringController = new RecurringObligationsController(_db, _attachmentService, NullLogger<RecurringObligationsController>.Instance);
 
     }
 

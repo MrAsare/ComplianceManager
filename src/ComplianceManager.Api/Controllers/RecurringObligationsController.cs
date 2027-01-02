@@ -13,12 +13,16 @@ public class RecurringObligationsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly IAttachmentService _attachmentService;
+
+    private readonly ILogger<RecurringObligationsController> _logger;
     public RecurringObligationsController(AppDbContext db,
-        IAttachmentService attachmentService
+        IAttachmentService attachmentService,
+        ILogger<RecurringObligationsController> logger
     )
     {
         _db = db;
         _attachmentService = attachmentService;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -27,8 +31,13 @@ public class RecurringObligationsController : ControllerBase
     )
     {
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
 
+        _logger.LogInformation("Finding Recurring Obligations");
         var obligations = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
         .OwnedBy(ownerId)
         .FilterByDto(searchParams)
@@ -45,8 +54,13 @@ public class RecurringObligationsController : ControllerBase
     {
 
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
 
+        _logger.LogInformation("Finding Recurring Obligation {id} ", id);
         var obligation = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
             .OwnedBy(ownerId)
             .WithId(id)
@@ -56,7 +70,10 @@ public class RecurringObligationsController : ControllerBase
             .FirstOrDefaultAsync();
 
         if (obligation is null)
+        {
+            _logger.LogWarning("Recurring obligation {id} not found", id);
             return NotFound();
+        }
 
         return Ok(obligation);
     }
@@ -66,8 +83,13 @@ public class RecurringObligationsController : ControllerBase
     public async Task<IActionResult> Create([FromForm] CreateRecurringObligationDTO obligationDTO, [FromForm] List<IFormFile> attachments)
     {
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
 
+        _logger.LogInformation("Creating recurring obligation");
         var recurringObligation = new RecurringObligation(
             obligationDTO,
             ownerId
@@ -76,16 +98,21 @@ public class RecurringObligationsController : ControllerBase
         _db.RecurringObligations.Add(recurringObligation);
         await _db.SaveChangesAsync();
 
+        _logger.LogInformation("Uploading Attachments");
         var result = await _attachmentService.UploadAttachmentsToS3AndDB(true, recurringObligation.Id, attachments);
 
         if (!result.Success)
         {
+            _logger.LogWarning("Failed to upload attachments");
             _db.RecurringObligations.Remove(recurringObligation);
             await _db.SaveChangesAsync();
-            return StatusCode(500, result.ErrorMessage);
+            return StatusCode(StatusCodes.Status500InternalServerError, result.ErrorMessage);
         }
 
+        _logger.LogInformation("Creating Obligation");
         _db.Obligations.Add(new Obligation(recurringObligation));
+
+        _logger.LogInformation("Creating history entry for recurring obligation");
         _db.ActivityHistory.Add(Util.Util.CreateHistoryFromAction(recurringObligation, ActionType.Create));
         await _db.SaveChangesAsync();
 
@@ -96,9 +123,13 @@ public class RecurringObligationsController : ControllerBase
     public async Task<IActionResult> Update(int id, [FromForm] UpdateRecurringObligationDTO obligationDTO, [FromForm] List<IFormFile> attachments)
     {
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
 
-
+        _logger.LogInformation("Retrieving Recurring Obligation {id}", id);
         var recurringObligation = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
         .OwnedBy(ownerId)
         .WithId(id)
@@ -106,34 +137,31 @@ public class RecurringObligationsController : ControllerBase
         .Include(obligation => obligation.Obligations)
         .FirstOrDefaultAsync();
 
-        if (recurringObligation == null)
+        if (recurringObligation is null)
         {
+            _logger.LogWarning("Recurring obligation {id} not found", id);
             return NotFound();
         }
 
+        _logger.LogInformation("Uploading attachements for recurring obligation {id}", id);
         var result = await _attachmentService.UploadAttachmentsToS3AndDB(true, recurringObligation.Id, attachments);
         await _db.SaveChangesAsync();
 
         if (!result.Success)
         {
-            return StatusCode(500, result.ErrorMessage);
+            _logger.LogWarning("Failed to upload attachments");
+            return StatusCode(StatusCodes.Status500InternalServerError, result.ErrorMessage);
         }
 
+        _logger.LogInformation("Creating history entry for recurring obligation");
         var changes = Util.Util.GetChangesFromUpdate(obligationDTO, recurringObligation, attachments);
         var activityHistory = Util.Util.CreateHistoryFromUpdated(recurringObligation, changes);
 
-        if (!string.IsNullOrWhiteSpace(obligationDTO.Title))
-            recurringObligation.Title = obligationDTO.Title;
+        _logger.LogInformation("Applying updates using DTO");
+        recurringObligation.ApplyUpdatesMutate(obligationDTO);
 
-        if (obligationDTO.DueOn.HasValue)
-            recurringObligation.DueOn = obligationDTO.DueOn.Value;
 
-        if (obligationDTO.IsActive.HasValue)
-            recurringObligation.IsActive = obligationDTO.IsActive.Value;
-
-        if (obligationDTO.RecurrenceFrequency.HasValue)
-            recurringObligation.RecurrenceFrequency = obligationDTO.RecurrenceFrequency.Value;
-
+        _logger.LogInformation("Adding activity history");
         if (activityHistory.Changes != null)
         {
             _db.ActivityHistory.Add(
@@ -150,7 +178,13 @@ public class RecurringObligationsController : ControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var ownerId = User.GetObjectId();
-        if (ownerId is null) return Unauthorized();
+
+        if (ownerId is null)
+        {
+            _logger.LogWarning("Unauthorised attempt to retrieve activity history");
+            return Unauthorized();
+        }
+
 
         var obligation = await new RecurringObligationQueryBuilder(_db.RecurringObligations)
             .OwnedBy(ownerId)
@@ -159,20 +193,26 @@ public class RecurringObligationsController : ControllerBase
             .Include(obligation => obligation.Attachments)
             .FirstOrDefaultAsync();
 
-        if (obligation == null)
+        if (obligation is null)
         {
+            _logger.LogWarning("Recurring obligation {id} not found", id);
             return NotFound();
         }
 
+        _logger.LogInformation("Deleting attachements for recurring obligation {id}", id);
         var result = await _attachmentService.DeleteAttachmentsFromS3AndDB(obligation.Attachments);
 
         if (!result.Success)
         {
+            _logger.LogWarning("Failed to delete attachments");
             return StatusCode(500, result.ErrorMessage);
         }
 
+        _logger.LogInformation("Creating history entry for recurring obligation");
         var activityHistory = Util.Util.CreateHistoryFromAction(obligation, ActionType.Delete);
+        _logger.LogInformation("Adding activity history");
         _db.ActivityHistory.Add(activityHistory);
+        _logger.LogInformation("Removing recurring obligation {id}", id);
         _db.RecurringObligations.Remove(obligation);
 
         await _db.SaveChangesAsync();

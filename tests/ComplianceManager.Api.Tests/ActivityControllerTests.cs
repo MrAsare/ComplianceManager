@@ -1,6 +1,8 @@
 using ComplianceManager.Api.Data;
 
 namespace ComplianceManager.Api.Tests;
+using Microsoft.Extensions.Logging.Abstractions;
+
 
 public class ActivityControllerTests : IAsyncLifetime
 {
@@ -11,7 +13,7 @@ public class ActivityControllerTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _db = await TestUtil.CreateDatabase();
-        _activityController = new ActivityHistoryController(_db);
+        _activityController = new ActivityHistoryController(_db, NullLogger<ActivityHistoryController>.Instance);
 
     }
 

@@ -6,6 +6,7 @@ using ComplianceManager.Api.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 
 namespace ComplianceManager.Api.Tests;
@@ -24,7 +25,7 @@ public class ObligationsControllerTests : IAsyncLifetime
         _db = await TestUtil.CreateDatabase();
         _fileStorage = new FakeFileStorageService();
         _attachmentService = new AttachmentService(_db, _fileStorage);
-        _obligationController = new ObligationsController(_db, _attachmentService);
+        _obligationController = new ObligationsController(_db, _attachmentService, NullLogger<ObligationsController>.Instance);
     }
     public async Task DisposeAsync()
     {
